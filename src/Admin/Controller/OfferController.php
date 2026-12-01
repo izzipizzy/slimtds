@@ -23,12 +23,8 @@ final class OfferController
     {
         $params = $request->getQueryParams();
         $q = isset($params['q']) && is_string($params['q']) ? $params['q'] : null;
-        $page = max(1, (int)($params['page'] ?? '1'));
-        $perPage = 25;
-
-        $items = $this->repo->pageAll($page, $perPage, $q);
-        $total = $this->repo->countAll($q);
-        $pages = max(1, (int)ceil($total / $perPage));
+        $items = $this->repo->pageAll(1, null);
+        $total = count($items);
 
         $data = array_merge(
             $view->withRequestContext($request),
@@ -37,8 +33,6 @@ final class OfferController
                 '__layout__' => 'layouts/admin',
                 'items' => $items,
                 'total' => $total,
-                'pages' => $pages,
-                'page' => $page,
                 'q' => $q ?? '',
             ],
         );
@@ -92,6 +86,7 @@ final class OfferController
         }
 
         $data['postback_urls'] = $this->form->extractPostbackUrls($data);
+        if (isset($data['tracking_profile'])) $data['tracking'] = $this->form->extractTracking($data);
         $offer = $this->repo->create($data);
         flash_push('success', "Offer {$offer->name} created");
         return $response->withHeader('Location', "/admin/offers/{$offer->id}/edit")->withStatus(302);
@@ -134,6 +129,7 @@ final class OfferController
         }
 
         $data['postback_urls'] = $this->form->extractPostbackUrls($data);
+        if (isset($data['tracking_profile'])) $data['tracking'] = $this->form->extractTracking($data);
         $this->repo->update($id, $data);
         flash_push('success', 'Offer updated');
         return $response->withHeader('Location', "/admin/offers/{$id}/edit")->withStatus(302);

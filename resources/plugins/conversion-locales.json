@@ -1,0 +1,1124 @@
+{
+  "languages": {
+    "en": "English",
+    "es": "Español",
+    "fr": "Français",
+    "de": "Deutsch",
+    "it": "Italiano",
+    "pt": "Português",
+    "pt-br": "Português (Brasil)",
+    "nl": "Nederlands",
+    "pl": "Polski",
+    "cs": "Čeština",
+    "sk": "Slovenčina",
+    "hu": "Magyar",
+    "ro": "Română",
+    "bg": "Български",
+    "el": "Ελληνικά",
+    "ru": "Русский",
+    "uk": "Українська",
+    "tr": "Türkçe",
+    "ar": "العربية",
+    "he": "עברית",
+    "fa": "فارسی",
+    "ur": "اردو",
+    "hi": "हिन्दी",
+    "bn": "বাংলা",
+    "id": "Bahasa Indonesia",
+    "ms": "Bahasa Melayu",
+    "th": "ไทย",
+    "vi": "Tiếng Việt",
+    "zh": "简体中文",
+    "zh-tw": "繁體中文",
+    "ja": "日本語",
+    "ko": "한국어",
+    "sv": "Svenska",
+    "nb": "Norsk bokmål",
+    "da": "Dansk",
+    "fi": "Suomi",
+    "sr": "Srpski",
+    "hr": "Hrvatski",
+    "lt": "Lietuvių",
+    "lv": "Latviešu"
+  },
+  "locales": {
+    "en": {
+      "title": "Choose your offer",
+      "cta": "Choose offer",
+      "dismiss": "No thanks",
+      "close": "Close",
+      "details": "Offer terms apply. Read the details before continuing.",
+      "offers": [
+        {
+          "label": "Your offer",
+          "value": "Describe the actual benefit",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "es": {
+      "title": "Elige tu oferta",
+      "cta": "Elegir oferta",
+      "dismiss": "No, gracias",
+      "close": "Cerrar",
+      "details": "Se aplican condiciones. Lee los detalles antes de continuar.",
+      "offers": [
+        {
+          "label": "Tu oferta",
+          "value": "Describe el beneficio real",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "fr": {
+      "title": "Choisissez votre offre",
+      "cta": "Choisir cette offre",
+      "dismiss": "Non merci",
+      "close": "Fermer",
+      "details": "Offre soumise à conditions. Lisez les détails avant de continuer.",
+      "offers": [
+        {
+          "label": "Votre offre",
+          "value": "Décrivez l’avantage réel",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "de": {
+      "title": "Wähle dein Angebot",
+      "cta": "Angebot wählen",
+      "dismiss": "Nein, danke",
+      "close": "Schließen",
+      "details": "Es gelten Angebotsbedingungen. Lies die Details, bevor du fortfährst.",
+      "offers": [
+        {
+          "label": "Dein Angebot",
+          "value": "Beschreibe den tatsächlichen Vorteil",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "it": {
+      "title": "Scegli la tua offerta",
+      "cta": "Scegli l’offerta",
+      "dismiss": "No, grazie",
+      "close": "Chiudi",
+      "details": "Si applicano le condizioni dell’offerta. Leggi i dettagli prima di continuare.",
+      "offers": [
+        {
+          "label": "La tua offerta",
+          "value": "Descrivi il vantaggio reale",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "pt": {
+      "title": "Escolha a sua oferta",
+      "cta": "Escolher oferta",
+      "dismiss": "Não, obrigado",
+      "close": "Fechar",
+      "details": "Aplicam-se condições. Leia os detalhes antes de continuar.",
+      "offers": [
+        {
+          "label": "A sua oferta",
+          "value": "Descreva o benefício real",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "pt-br": {
+      "title": "Escolha sua oferta",
+      "cta": "Escolher oferta",
+      "dismiss": "Não, obrigado",
+      "close": "Fechar",
+      "details": "Aplicam-se condições. Leia os detalhes antes de continuar.",
+      "offers": [
+        {
+          "label": "Sua oferta",
+          "value": "Descreva o benefício real",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "nl": {
+      "title": "Kies je aanbieding",
+      "cta": "Aanbieding kiezen",
+      "dismiss": "Nee, bedankt",
+      "close": "Sluiten",
+      "details": "Er gelden voorwaarden. Lees de details voordat je verdergaat.",
+      "offers": [
+        {
+          "label": "Jouw aanbieding",
+          "value": "Beschrijf het werkelijke voordeel",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "pl": {
+      "title": "Wybierz swoją ofertę",
+      "cta": "Wybierz ofertę",
+      "dismiss": "Nie, dziękuję",
+      "close": "Zamknij",
+      "details": "Obowiązują warunki oferty. Przeczytaj szczegóły przed kontynuowaniem.",
+      "offers": [
+        {
+          "label": "Twoja oferta",
+          "value": "Opisz rzeczywistą korzyść",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "cs": {
+      "title": "Vyberte si nabídku",
+      "cta": "Vybrat nabídku",
+      "dismiss": "Ne, děkuji",
+      "close": "Zavřít",
+      "details": "Platí podmínky nabídky. Před pokračováním si přečtěte podrobnosti.",
+      "offers": [
+        {
+          "label": "Vaše nabídka",
+          "value": "Popište skutečnou výhodu",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "sk": {
+      "title": "Vyberte si ponuku",
+      "cta": "Vybrať ponuku",
+      "dismiss": "Nie, ďakujem",
+      "close": "Zavrieť",
+      "details": "Platia podmienky ponuky. Pred pokračovaním si prečítajte podrobnosti.",
+      "offers": [
+        {
+          "label": "Vaša ponuka",
+          "value": "Opíšte skutočnú výhodu",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "hu": {
+      "title": "Válasszon ajánlatot",
+      "cta": "Ajánlat kiválasztása",
+      "dismiss": "Nem, köszönöm",
+      "close": "Bezárás",
+      "details": "Az ajánlat feltételekhez kötött. Folytatás előtt olvassa el a részleteket.",
+      "offers": [
+        {
+          "label": "Az Ön ajánlata",
+          "value": "Írja le a tényleges előnyt",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "ro": {
+      "title": "Alege oferta ta",
+      "cta": "Alege oferta",
+      "dismiss": "Nu, mulțumesc",
+      "close": "Închide",
+      "details": "Se aplică termenii ofertei. Citește detaliile înainte de a continua.",
+      "offers": [
+        {
+          "label": "Oferta ta",
+          "value": "Descrie beneficiul real",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "bg": {
+      "title": "Изберете оферта",
+      "cta": "Изберете офертата",
+      "dismiss": "Не, благодаря",
+      "close": "Затвори",
+      "details": "Важат условията на офертата. Прочетете подробностите, преди да продължите.",
+      "offers": [
+        {
+          "label": "Вашата оферта",
+          "value": "Опишете реалната полза",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "el": {
+      "title": "Επιλέξτε την προσφορά σας",
+      "cta": "Επιλογή προσφοράς",
+      "dismiss": "Όχι, ευχαριστώ",
+      "close": "Κλείσιμο",
+      "details": "Ισχύουν όροι προσφοράς. Διαβάστε τις λεπτομέρειες πριν συνεχίσετε.",
+      "offers": [
+        {
+          "label": "Η προσφορά σας",
+          "value": "Περιγράψτε το πραγματικό όφελος",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "ru": {
+      "title": "Выберите предложение",
+      "cta": "Выбрать предложение",
+      "dismiss": "Спасибо, не нужно",
+      "close": "Закрыть",
+      "details": "Действуют условия предложения. Ознакомьтесь с ними перед переходом.",
+      "offers": [
+        {
+          "label": "Ваш офер",
+          "value": "Укажите реальную выгоду",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "uk": {
+      "title": "Виберіть пропозицію",
+      "cta": "Вибрати пропозицію",
+      "dismiss": "Ні, дякую",
+      "close": "Закрити",
+      "details": "Діють умови пропозиції. Ознайомтеся з ними перед переходом.",
+      "offers": [
+        {
+          "label": "Ваша пропозиція",
+          "value": "Вкажіть реальну вигоду",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "tr": {
+      "title": "Teklifinizi seçin",
+      "cta": "Teklifi seç",
+      "dismiss": "Hayır, teşekkürler",
+      "close": "Kapat",
+      "details": "Teklif koşulları geçerlidir. Devam etmeden önce ayrıntıları okuyun.",
+      "offers": [
+        {
+          "label": "Teklifiniz",
+          "value": "Gerçek avantajı açıklayın",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "ar": {
+      "title": "اختر عرضك",
+      "cta": "اختيار العرض",
+      "dismiss": "لا، شكرًا",
+      "close": "إغلاق",
+      "details": "تطبق شروط العرض. اقرأ التفاصيل قبل المتابعة.",
+      "offers": [
+        {
+          "label": "عرضك",
+          "value": "صِف الفائدة الفعلية",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "he": {
+      "title": "בחרו את ההצעה שלכם",
+      "cta": "בחירת ההצעה",
+      "dismiss": "לא, תודה",
+      "close": "סגירה",
+      "details": "תנאי ההצעה חלים. קראו את הפרטים לפני ההמשך.",
+      "offers": [
+        {
+          "label": "ההצעה שלכם",
+          "value": "תארו את ההטבה בפועל",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "fa": {
+      "title": "پیشنهاد خود را انتخاب کنید",
+      "cta": "انتخاب پیشنهاد",
+      "dismiss": "نه، متشکرم",
+      "close": "بستن",
+      "details": "شرایط پیشنهاد اعمال می‌شود. پیش از ادامه جزئیات را بخوانید.",
+      "offers": [
+        {
+          "label": "پیشنهاد شما",
+          "value": "مزیت واقعی را شرح دهید",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "ur": {
+      "title": "اپنی پیشکش منتخب کریں",
+      "cta": "پیشکش منتخب کریں",
+      "dismiss": "نہیں، شکریہ",
+      "close": "بند کریں",
+      "details": "پیشکش کی شرائط لاگو ہیں۔ آگے بڑھنے سے پہلے تفصیلات پڑھیں۔",
+      "offers": [
+        {
+          "label": "آپ کی پیشکش",
+          "value": "اصل فائدے کی وضاحت کریں",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "hi": {
+      "title": "अपना ऑफ़र चुनें",
+      "cta": "ऑफ़र चुनें",
+      "dismiss": "नहीं, धन्यवाद",
+      "close": "बंद करें",
+      "details": "ऑफ़र की शर्तें लागू हैं। आगे बढ़ने से पहले विवरण पढ़ें।",
+      "offers": [
+        {
+          "label": "आपका ऑफ़र",
+          "value": "वास्तविक लाभ का वर्णन करें",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "bn": {
+      "title": "আপনার অফার বেছে নিন",
+      "cta": "অফার বেছে নিন",
+      "dismiss": "না, ধন্যবাদ",
+      "close": "বন্ধ করুন",
+      "details": "অফারের শর্ত প্রযোজ্য। এগিয়ে যাওয়ার আগে বিস্তারিত পড়ুন।",
+      "offers": [
+        {
+          "label": "আপনার অফার",
+          "value": "প্রকৃত সুবিধা বর্ণনা করুন",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "id": {
+      "title": "Pilih penawaran Anda",
+      "cta": "Pilih penawaran",
+      "dismiss": "Tidak, terima kasih",
+      "close": "Tutup",
+      "details": "Syarat penawaran berlaku. Baca detailnya sebelum melanjutkan.",
+      "offers": [
+        {
+          "label": "Penawaran Anda",
+          "value": "Jelaskan manfaat sebenarnya",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "ms": {
+      "title": "Pilih tawaran anda",
+      "cta": "Pilih tawaran",
+      "dismiss": "Tidak, terima kasih",
+      "close": "Tutup",
+      "details": "Syarat tawaran terpakai. Baca butiran sebelum meneruskan.",
+      "offers": [
+        {
+          "label": "Tawaran anda",
+          "value": "Terangkan manfaat sebenar",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "th": {
+      "title": "เลือกข้อเสนอของคุณ",
+      "cta": "เลือกข้อเสนอ",
+      "dismiss": "ไม่ ขอบคุณ",
+      "close": "ปิด",
+      "details": "เป็นไปตามเงื่อนไขของข้อเสนอ โปรดอ่านรายละเอียดก่อนดำเนินการต่อ",
+      "offers": [
+        {
+          "label": "ข้อเสนอของคุณ",
+          "value": "อธิบายสิทธิประโยชน์ที่แท้จริง",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "vi": {
+      "title": "Chọn ưu đãi của bạn",
+      "cta": "Chọn ưu đãi",
+      "dismiss": "Không, cảm ơn",
+      "close": "Đóng",
+      "details": "Áp dụng điều kiện ưu đãi. Đọc chi tiết trước khi tiếp tục.",
+      "offers": [
+        {
+          "label": "Ưu đãi của bạn",
+          "value": "Mô tả lợi ích thực tế",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "zh": {
+      "title": "选择您的优惠",
+      "cta": "选择优惠",
+      "dismiss": "不用了，谢谢",
+      "close": "关闭",
+      "details": "优惠受条款约束。继续前请阅读详情。",
+      "offers": [
+        {
+          "label": "您的优惠",
+          "value": "描述实际优惠内容",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "zh-tw": {
+      "title": "選擇您的優惠",
+      "cta": "選擇優惠",
+      "dismiss": "不用了，謝謝",
+      "close": "關閉",
+      "details": "優惠受條款約束。繼續前請閱讀詳情。",
+      "offers": [
+        {
+          "label": "您的優惠",
+          "value": "描述實際優惠內容",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "ja": {
+      "title": "オファーを選択",
+      "cta": "このオファーを選ぶ",
+      "dismiss": "いいえ、結構です",
+      "close": "閉じる",
+      "details": "オファーには条件が適用されます。続行する前に詳細をご確認ください。",
+      "offers": [
+        {
+          "label": "あなたへのオファー",
+          "value": "実際の特典を説明してください",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "ko": {
+      "title": "혜택을 선택하세요",
+      "cta": "혜택 선택",
+      "dismiss": "괜찮습니다",
+      "close": "닫기",
+      "details": "혜택 이용 약관이 적용됩니다. 계속하기 전에 세부 내용을 확인하세요.",
+      "offers": [
+        {
+          "label": "제공 혜택",
+          "value": "실제 혜택을 설명하세요",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "sv": {
+      "title": "Välj ditt erbjudande",
+      "cta": "Välj erbjudande",
+      "dismiss": "Nej tack",
+      "close": "Stäng",
+      "details": "Erbjudandets villkor gäller. Läs detaljerna innan du fortsätter.",
+      "offers": [
+        {
+          "label": "Ditt erbjudande",
+          "value": "Beskriv den faktiska förmånen",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "nb": {
+      "title": "Velg tilbudet ditt",
+      "cta": "Velg tilbud",
+      "dismiss": "Nei takk",
+      "close": "Lukk",
+      "details": "Vilkårene for tilbudet gjelder. Les detaljene før du fortsetter.",
+      "offers": [
+        {
+          "label": "Tilbudet ditt",
+          "value": "Beskriv den faktiske fordelen",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "da": {
+      "title": "Vælg dit tilbud",
+      "cta": "Vælg tilbud",
+      "dismiss": "Nej tak",
+      "close": "Luk",
+      "details": "Tilbuddets vilkår gælder. Læs detaljerne, før du fortsætter.",
+      "offers": [
+        {
+          "label": "Dit tilbud",
+          "value": "Beskriv den faktiske fordel",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "fi": {
+      "title": "Valitse tarjouksesi",
+      "cta": "Valitse tarjous",
+      "dismiss": "Ei kiitos",
+      "close": "Sulje",
+      "details": "Tarjouksen ehdot ovat voimassa. Lue ehdot ennen jatkamista.",
+      "offers": [
+        {
+          "label": "Tarjouksesi",
+          "value": "Kuvaile todellinen etu",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "sr": {
+      "title": "Izaberite ponudu",
+      "cta": "Izaberite ponudu",
+      "dismiss": "Ne, hvala",
+      "close": "Zatvori",
+      "details": "Važe uslovi ponude. Pročitajte detalje pre nego što nastavite.",
+      "offers": [
+        {
+          "label": "Vaša ponuda",
+          "value": "Opišite stvarnu pogodnost",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "hr": {
+      "title": "Odaberite ponudu",
+      "cta": "Odaberi ponudu",
+      "dismiss": "Ne, hvala",
+      "close": "Zatvori",
+      "details": "Vrijede uvjeti ponude. Pročitajte pojedinosti prije nastavka.",
+      "offers": [
+        {
+          "label": "Vaša ponuda",
+          "value": "Opišite stvarnu pogodnost",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "lt": {
+      "title": "Pasirinkite pasiūlymą",
+      "cta": "Pasirinkti pasiūlymą",
+      "dismiss": "Ne, ačiū",
+      "close": "Uždaryti",
+      "details": "Taikomos pasiūlymo sąlygos. Prieš tęsdami perskaitykite informaciją.",
+      "offers": [
+        {
+          "label": "Jūsų pasiūlymas",
+          "value": "Aprašykite tikrąją naudą",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "lv": {
+      "title": "Izvēlieties piedāvājumu",
+      "cta": "Izvēlēties piedāvājumu",
+      "dismiss": "Nē, paldies",
+      "close": "Aizvērt",
+      "details": "Ir spēkā piedāvājuma noteikumi. Pirms turpināšanas izlasiet informāciju.",
+      "offers": [
+        {
+          "label": "Jūsu piedāvājums",
+          "value": "Aprakstiet patieso ieguvumu",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "ca": {
+      "title": "Tria el teu bo de casino",
+      "cta": "Veure aquest bo",
+      "dismiss": "Tancar",
+      "close": "Tancar",
+      "details": "18+ · Consulta les condicions del bo abans de continuar.",
+      "offers": [
+        {
+          "label": "Bo de benvinguda",
+          "value": "Bo de benvinguda · tirades gratuïtes",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "gl": {
+      "title": "Escolle o teu bono de casino",
+      "cta": "Ver este bono",
+      "dismiss": "Pechar",
+      "close": "Pechar",
+      "details": "18+ · Consulta as condicións do bono antes de continuar.",
+      "offers": [
+        {
+          "label": "Bono de benvida",
+          "value": "Bono de benvida · xiros gratuítos",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "eu": {
+      "title": "Aukeratu zure kasinoko hobaria",
+      "cta": "Ikusi hobaria",
+      "dismiss": "Itxi",
+      "close": "Itxi",
+      "details": "18+ · Begiratu hobariaren baldintzak jarraitu aurretik.",
+      "offers": [
+        {
+          "label": "Ongietorri-hobaria",
+          "value": "Ongietorri-hobaria · doako biraketak",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "et": {
+      "title": "Vali oma kasiinoboonus",
+      "cta": "Vaata boonust",
+      "dismiss": "Sulge",
+      "close": "Sulge",
+      "details": "18+ · Enne jätkamist tutvu boonuse tingimustega.",
+      "offers": [
+        {
+          "label": "Tervitusboonus",
+          "value": "Tervitusboonus · tasuta keerutust",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "am": {
+      "title": "የካዚኖ ጉርሻዎን ይምረጡ",
+      "cta": "ጉርሻውን ይመልከቱ",
+      "dismiss": "ዝጋ",
+      "close": "ዝጋ",
+      "details": "18+ · ከመቀጠልዎ በፊት የጉርሻውን ውሎች ያንብቡ።",
+      "offers": [
+        {
+          "label": "የእንኳን ደህና መጡ ጉርሻ",
+          "value": "የእንኳን ደህና መጡ ጉርሻ · ነፃ ሽክርክሪቶች",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "bs": {
+      "title": "Odaberite casino bonus",
+      "cta": "Pogledaj bonus",
+      "dismiss": "Zatvori",
+      "close": "Zatvori",
+      "details": "18+ · Prije nastavka provjerite uslove bonusa.",
+      "offers": [
+        {
+          "label": "Bonus dobrodošlice",
+          "value": "Bonus dobrodošlice · besplatnih vrtnji",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "ka": {
+      "title": "აირჩიეთ კაზინოს ბონუსი",
+      "cta": "ბონუსის ნახვა",
+      "dismiss": "დახურვა",
+      "close": "დახურვა",
+      "details": "18+ · გაგრძელებამდე გაეცანით ბონუსის პირობებს.",
+      "offers": [
+        {
+          "label": "მისასალმებელი ბონუსი",
+          "value": "მისასალმებელი ბონუსი · უფასო დატრიალება",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "af": {
+      "title": "Kies jou casinobonus",
+      "cta": "Bekyk hierdie bonus",
+      "dismiss": "Sluit",
+      "close": "Sluit",
+      "details": "18+ · Lees die bonusvoorwaardes voordat jy voortgaan.",
+      "offers": [
+        {
+          "label": "Verwelkomingsbonus",
+          "value": "Verwelkomingsbonus · gratis draaie",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "is": {
+      "title": "Veldu spilavítisbónus",
+      "cta": "Skoða bónus",
+      "dismiss": "Loka",
+      "close": "Loka",
+      "details": "18+ · Lestu skilmála bónussins áður en þú heldur áfram.",
+      "offers": [
+        {
+          "label": "Móttökubónus",
+          "value": "Móttökubónus · ókeypis snúningar",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "az": {
+      "title": "Kazino bonusunuzu seçin",
+      "cta": "Bonusa baxın",
+      "dismiss": "Bağla",
+      "close": "Bağla",
+      "details": "18+ · Davam etməzdən əvvəl bonus şərtlərini oxuyun.",
+      "offers": [
+        {
+          "label": "Qarşılama bonusu",
+          "value": "Qarşılama bonusu · pulsuz fırlanma",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "ta": {
+      "title": "உங்கள் கேசினோ போனஸைத் தேர்ந்தெடுக்கவும்",
+      "cta": "போனஸைப் பார்க்கவும்",
+      "dismiss": "மூடு",
+      "close": "மூடு",
+      "details": "18+ · தொடர்வதற்கு முன் போனஸ் விதிமுறைகளைப் படிக்கவும்.",
+      "offers": [
+        {
+          "label": "வரவேற்பு போனஸ்",
+          "value": "வரவேற்பு போனஸ் · இலவச சுழல்கள்",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "hy": {
+      "title": "Ընտրեք կազինոյի բոնուսը",
+      "cta": "Դիտել բոնուսը",
+      "dismiss": "Փակել",
+      "close": "Փակել",
+      "details": "18+ · Շարունակելուց առաջ կարդացեք բոնուսի պայմանները։",
+      "offers": [
+        {
+          "label": "Ողջույնի բոնուս",
+          "value": "Ողջույնի բոնուս · անվճար պտույտ",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "km": {
+      "title": "ជ្រើសរើសប្រាក់រង្វាន់កាស៊ីណូរបស់អ្នក",
+      "cta": "មើលប្រាក់រង្វាន់",
+      "dismiss": "បិទ",
+      "close": "បិទ",
+      "details": "18+ · សូមអានលក្ខខណ្ឌប្រាក់រង្វាន់មុនពេលបន្ត។",
+      "offers": [
+        {
+          "label": "ប្រាក់រង្វាន់ស្វាគមន៍",
+          "value": "ប្រាក់រង្វាន់ស្វាគមន៍ · ការបង្វិលឥតគិតថ្លៃ",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "kk": {
+      "title": "Казино бонусын таңдаңыз",
+      "cta": "Бонусты көру",
+      "dismiss": "Жабу",
+      "close": "Жабу",
+      "details": "18+ · Жалғастырмас бұрын бонус шарттарын оқыңыз.",
+      "offers": [
+        {
+          "label": "Сәлемдесу бонусы",
+          "value": "Сәлемдесу бонусы · тегін айналым",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "sq": {
+      "title": "Zgjidhni bonusin tuaj të kazinosë",
+      "cta": "Shiko bonusin",
+      "dismiss": "Mbyll",
+      "close": "Mbyll",
+      "details": "18+ · Lexoni kushtet e bonusit përpara se të vazhdoni.",
+      "offers": [
+        {
+          "label": "Bonusi i mirëseardhjes",
+          "value": "Bonusi i mirëseardhjes · rrotullime falas",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "xh": {
+      "title": "Khetha ibhonasi yakho yekhasino",
+      "cta": "Jonga ibhonasi",
+      "dismiss": "Vala",
+      "close": "Vala",
+      "details": "18+ · Funda imiqathango yebhonasi ngaphambi kokuqhubeka.",
+      "offers": [
+        {
+          "label": "Ibhonasi yokwamkela",
+          "value": "Ibhonasi yokwamkela · ukujikeleza simahla",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "lb": {
+      "title": "Wielt Äre Casinobonus",
+      "cta": "Bonus kucken",
+      "dismiss": "Zoumaachen",
+      "close": "Zoumaachen",
+      "details": "18+ · Liest d’Bonusbedéngungen ier Dir weiderfuert.",
+      "offers": [
+        {
+          "label": "Wëllkommesbonus",
+          "value": "Wëllkommesbonus · gratis Dréiungen",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "fil": {
+      "title": "Piliin ang iyong bonus sa casino",
+      "cta": "Tingnan ang bonus",
+      "dismiss": "Isara",
+      "close": "Isara",
+      "details": "18+ · Basahin ang mga tuntunin ng bonus bago magpatuloy.",
+      "offers": [
+        {
+          "label": "Bonus sa pagsali",
+          "value": "Bonus sa pagsali · libreng ikot",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "be": {
+      "title": "Выберыце бонус казіно",
+      "cta": "Паглядзець бонус",
+      "dismiss": "Закрыць",
+      "close": "Закрыць",
+      "details": "18+ · Перад працягам прачытайце ўмовы бонуса.",
+      "offers": [
+        {
+          "label": "Вітальны бонус",
+          "value": "Вітальны бонус · бясплатных кручэнняў",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "mk": {
+      "title": "Изберете казино бонус",
+      "cta": "Погледни го бонусот",
+      "dismiss": "Затвори",
+      "close": "Затвори",
+      "details": "18+ · Прочитајте ги условите на бонусот пред да продолжите.",
+      "offers": [
+        {
+          "label": "Бонус за добредојде",
+          "value": "Бонус за добредојде · бесплатни вртења",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "la": {
+      "title": "Praemium casini elige",
+      "cta": "Praemium vide",
+      "dismiss": "Claude",
+      "close": "Claude",
+      "details": "18+ · Condiciones praemii lege antequam pergis.",
+      "offers": [
+        {
+          "label": "Praemium salutatorium",
+          "value": "Praemium salutatorium · rotationes gratuitae",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "li": {
+      "title": "Kees dien casinobonus",
+      "cta": "Bekiek deze bonus",
+      "dismiss": "Sloete",
+      "close": "Sloete",
+      "details": "18+ · Laes de bonusveurwaarde veurdet se doorgaos.",
+      "offers": [
+        {
+          "label": "Welkomstbonus",
+          "value": "Welkomstbonus · gratis spins",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "sl": {
+      "title": "Izberite igralniški bonus",
+      "cta": "Oglejte si bonus",
+      "dismiss": "Zapri",
+      "close": "Zapri",
+      "details": "18+ · Pred nadaljevanjem preberite pogoje bonusa.",
+      "offers": [
+        {
+          "label": "Bonus dobrodošlice",
+          "value": "Bonus dobrodošlice · brezplačnih vrtljajev",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "sw": {
+      "title": "Chagua bonasi yako ya kasino",
+      "cta": "Angalia bonasi",
+      "dismiss": "Funga",
+      "close": "Funga",
+      "details": "18+ · Soma masharti ya bonasi kabla ya kuendelea.",
+      "offers": [
+        {
+          "label": "Bonasi ya kukaribisha",
+          "value": "Bonasi ya kukaribisha · mizunguko ya bure",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "ne": {
+      "title": "आफ्नो क्यासिनो बोनस छान्नुहोस्",
+      "cta": "बोनस हेर्नुहोस्",
+      "dismiss": "बन्द गर्नुहोस्",
+      "close": "बन्द गर्नुहोस्",
+      "details": "18+ · अगाडि बढ्नुअघि बोनसका सर्तहरू पढ्नुहोस्।",
+      "offers": [
+        {
+          "label": "स्वागत बोनस",
+          "value": "स्वागत बोनस · नि:शुल्क स्पिन",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "si": {
+      "title": "ඔබේ කැසිනෝ බෝනස් තෝරන්න",
+      "cta": "බෝනස් බලන්න",
+      "dismiss": "වසන්න",
+      "close": "වසන්න",
+      "details": "18+ · ඉදිරියට යාමට පෙර බෝනස් කොන්දේසි කියවන්න.",
+      "offers": [
+        {
+          "label": "පිළිගැනීමේ බෝනස්",
+          "value": "පිළිගැනීමේ බෝනස් · නොමිලේ වාර",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "te": {
+      "title": "మీ క్యాసినో బోనస్‌ను ఎంచుకోండి",
+      "cta": "బోనస్ చూడండి",
+      "dismiss": "మూసివేయి",
+      "close": "మూసివేయి",
+      "details": "18+ · కొనసాగించే ముందు బోనస్ నిబంధనలను చదవండి.",
+      "offers": [
+        {
+          "label": "స్వాగత బోనస్",
+          "value": "స్వాగత బోనస్ · ఉచిత స్పిన్‌లు",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "ml": {
+      "title": "നിങ്ങളുടെ കാസിനോ ബോണസ് തിരഞ്ഞെടുക്കുക",
+      "cta": "ബോണസ് കാണുക",
+      "dismiss": "അടയ്ക്കുക",
+      "close": "അടയ്ക്കുക",
+      "details": "18+ · തുടരുന്നതിന് മുമ്പ് ബോണസ് നിബന്ധനകൾ വായിക്കുക.",
+      "offers": [
+        {
+          "label": "സ്വാഗത ബോണസ്",
+          "value": "സ്വാഗത ബോണസ് · സൗജന്യ സ്പിന്നുകൾ",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "kn": {
+      "title": "ನಿಮ್ಮ ಕ್ಯಾಸಿನೊ ಬೋನಸ್ ಆಯ್ಕೆಮಾಡಿ",
+      "cta": "ಬೋನಸ್ ನೋಡಿ",
+      "dismiss": "ಮುಚ್ಚಿ",
+      "close": "ಮುಚ್ಚಿ",
+      "details": "18+ · ಮುಂದುವರಿಯುವ ಮೊದಲು ಬೋನಸ್ ಷರತ್ತುಗಳನ್ನು ಓದಿ.",
+      "offers": [
+        {
+          "label": "ಸ್ವಾಗತ ಬೋನಸ್",
+          "value": "ಸ್ವಾಗತ ಬೋನಸ್ · ಉಚಿತ ಸ್ಪಿನ್‌ಗಳು",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "mr": {
+      "title": "तुमचा कॅसिनो बोनस निवडा",
+      "cta": "बोनस पाहा",
+      "dismiss": "बंद करा",
+      "close": "बंद करा",
+      "details": "18+ · पुढे जाण्यापूर्वी बोनसच्या अटी वाचा.",
+      "offers": [
+        {
+          "label": "स्वागत बोनस",
+          "value": "स्वागत बोनस · मोफत स्पिन्स",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "gu": {
+      "title": "તમારો કેસિનો બોનસ પસંદ કરો",
+      "cta": "બોનસ જુઓ",
+      "dismiss": "બંધ કરો",
+      "close": "બંધ કરો",
+      "details": "18+ · આગળ વધતા પહેલાં બોનસની શરતો વાંચો.",
+      "offers": [
+        {
+          "label": "સ્વાગત બોનસ",
+          "value": "સ્વાગત બોનસ · મફત સ્પિન",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "pa": {
+      "title": "ਆਪਣਾ ਕੈਸੀਨੋ ਬੋਨਸ ਚੁਣੋ",
+      "cta": "ਬੋਨਸ ਵੇਖੋ",
+      "dismiss": "ਬੰਦ ਕਰੋ",
+      "close": "ਬੰਦ ਕਰੋ",
+      "details": "18+ · ਅੱਗੇ ਵਧਣ ਤੋਂ ਪਹਿਲਾਂ ਬੋਨਸ ਦੀਆਂ ਸ਼ਰਤਾਂ ਪੜ੍ਹੋ।",
+      "offers": [
+        {
+          "label": "ਸਵਾਗਤੀ ਬੋਨਸ",
+          "value": "ਸਵਾਗਤੀ ਬੋਨਸ · ਮੁਫ਼ਤ ਸਪਿਨ",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "my": {
+      "title": "သင့်ကာစီနိုဘောနပ်စ်ကို ရွေးပါ",
+      "cta": "ဘောနပ်စ်ကြည့်ရန်",
+      "dismiss": "ပိတ်ရန်",
+      "close": "ပိတ်ရန်",
+      "details": "18+ · ဆက်မလုပ်မီ ဘောနပ်စ်စည်းမျဉ်းများကို ဖတ်ပါ။",
+      "offers": [
+        {
+          "label": "ကြိုဆိုမှုဘောနပ်စ်",
+          "value": "ကြိုဆိုမှုဘောနပ်စ် · အခမဲ့လှည့်ခွင့်များ",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "lo": {
+      "title": "ເລືອກໂບນັດຄາຊີໂນຂອງທ່ານ",
+      "cta": "ເບິ່ງໂບນັດ",
+      "dismiss": "ປິດ",
+      "close": "ປິດ",
+      "details": "18+ · ອ່ານເງື່ອນໄຂໂບນັດກ່ອນດຳເນີນຕໍ່.",
+      "offers": [
+        {
+          "label": "ໂບນັດຕ້ອນຮັບ",
+          "value": "ໂບນັດຕ້ອນຮັບ · ຮອບໝຸນຟຣີ",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "uz": {
+      "title": "Kazino bonusingizni tanlang",
+      "cta": "Bonusni ko‘rish",
+      "dismiss": "Yopish",
+      "close": "Yopish",
+      "details": "18+ · Davom etishdan oldin bonus shartlarini o‘qing.",
+      "offers": [
+        {
+          "label": "Xush kelibsiz bonusi",
+          "value": "Xush kelibsiz bonusi · bepul aylanish",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "mn": {
+      "title": "Казиногийн бонусоо сонгоно уу",
+      "cta": "Бонус үзэх",
+      "dismiss": "Хаах",
+      "close": "Хаах",
+      "details": "18+ · Үргэлжлүүлэхийн өмнө бонусын нөхцөлийг уншина уу.",
+      "offers": [
+        {
+          "label": "Угтах бонус",
+          "value": "Угтах бонус · үнэгүй эргэлт",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    },
+    "zu": {
+      "title": "Khetha ibhonasi yakho yekhasino",
+      "cta": "Buka ibhonasi",
+      "dismiss": "Vala",
+      "close": "Vala",
+      "details": "18+ · Funda imigomo yebhonasi ngaphambi kokuqhubeka.",
+      "offers": [
+        {
+          "label": "Ibhonasi yokwamukela",
+          "value": "Ibhonasi yokwamukela · ama-spin amahhala",
+          "url": "https://example.com/replace-with-your-offer"
+        }
+      ]
+    }
+  }
+}

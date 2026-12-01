@@ -41,6 +41,18 @@ final class SettingsController
         if (strtoupper($request->getMethod()) === 'POST') {
             $body = $request->getParsedBody();
             if (is_array($body)) {
+                if (($body['section'] ?? '') === 'plugins') {
+                    $enabled=isset($body['plugin_conversion_enabled'])&&!isset($body['plugin_disable']);
+                    $delay=filter_var($body['plugin_delay']??$this->repo->getInt('plugin_conversion_delay',8),FILTER_VALIDATE_INT);
+                    if($enabled&&($delay===false||$delay<1||$delay>300))$errors['plugins']=t('plugins.invalid_delay');
+                    else{
+                        $this->repo->set('plugin_conversion_enabled',$enabled?'1':'0');
+                        $this->repo->set('plugin_conversion_behavior_required',isset($body['plugin_behavior_required'])?'1':'0');
+                        if($delay!==false&&$delay>=1&&$delay<=300)$this->repo->set('plugin_conversion_delay',(string)$delay);
+                        flash_push('success', t('plugins.saved'));
+                        return $response->withHeader('Location','/admin/settings#plugins')->withStatus(302);
+                    }
+                }
                 if (($body['section'] ?? '') === 'notifications') {
                     $this->saveNotifications($body);
                     flash_push('success', 'Notifications saved');
@@ -110,6 +122,7 @@ final class SettingsController
                 'title'         => 'Settings',
                 '__layout__'    => 'layouts/admin',
                 'values'        => $values,
+                'plugin_draft'  => isset($errors['plugins']) ? $body : null,
                 'errors'        => $errors,
                 'bounds'        => self::RETENTION_KEYS,
                 'backups'       => $backups,
@@ -146,6 +159,7 @@ final class SettingsController
             NotificationRegistry::AI_PIXEL,
             NotificationRegistry::CONV_CLICK,
             NotificationRegistry::CONV_PING,
+            NotificationRegistry::CONV_UNATTRIBUTED,
         ];
         $defs = $this->notifications->definitions();
         $validEngines = SearchEngine::keys();

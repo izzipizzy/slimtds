@@ -5,6 +5,7 @@
 /node_modules/
 /public/assets/*
 !/public/assets/.gitkeep
+/public/plugins.js
 /public/p.js
 
 # Env & secrets

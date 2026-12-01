@@ -58,7 +58,13 @@ require __DIR__ . '/../../_partials/page-header.php';
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v5a5 5 0 0 1-10 0V7zM12 17v4"/></svg>
             <?= e(t('settings.tab.mcp')) ?>
         </button>
+        <button class="tab" role="tab" :class="{ 'is-active': tab === 'plugins' }" @click="tab = 'plugins'">
+            <?= e(t('plugins.tab')) ?>
+        </button>
     </nav>
+    <section x-show="tab === 'plugins'" x-cloak role="tabpanel">
+        <?php require __DIR__ . '/_plugins_tab.php'; ?>
+    </section>
 
     <!-- ===================== General tab ===================== -->
     <section x-show="tab === 'general'" class="anim-fade-in" role="tabpanel" style="max-width:600px">

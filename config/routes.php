@@ -24,6 +24,13 @@ return static function (App $app): void {
         return $response->withHeader('Location', '/admin')->withStatus(302);
     });
 
+    // Standalone global plugins; independent of the tracking pixel.
+    $app->get('/plugins/config', \App\Plugin\ConfigController::class);
+    $app->get('/plugins/studio/{file:.*}', \App\Plugin\StudioController::class);
+    $app->post('/plugins/event', [\App\Plugin\RotationEventController::class, 'event']);
+    $app->get('/plugins/go', [\App\Plugin\RotationEventController::class, 'go']);
+    $app->get('/plugins.js', \App\Plugin\ScriptController::class);
+
     // Пиксель скрипт (M2)
     $app->get('/p.js', \App\Pixel\ScriptController::class);
 
@@ -114,6 +121,9 @@ return static function (App $app): void {
         $g->post('/clicks/columns/reset',   [\App\Admin\Controller\ClickController::class, 'resetColumns']);
         $g->post('/clicks/view',            [\App\Admin\Controller\ClickController::class, 'saveView']);
 
+        $g->get('/conversions/postbacks', [\App\Admin\Controller\PostbackLogController::class, 'index']);
+        $g->get('/conversions/postbacks/{id}', [\App\Admin\Controller\PostbackLogController::class, 'show']);
+
         // Conversions log viewer
         $g->get('/conversions', [\App\Admin\Controller\ConversionController::class, 'index']);
 
@@ -131,6 +141,9 @@ return static function (App $app): void {
         $g->post('/settings/backups',                          [\App\Admin\Controller\BackupController::class, 'create']);
         $g->get('/settings/backups/{name}/download',           [\App\Admin\Controller\BackupController::class, 'download']);
         $g->post('/settings/backups/{name}/delete',            [\App\Admin\Controller\BackupController::class, 'delete']);
+        $g->get('/plugins/rotation', \App\Plugin\RotationController::class);
+        $g->map(['GET', 'POST'], '/plugins/studio', \App\Plugin\StudioSetController::class);
+        $g->get('/offer-studio', function (Request $request, Response $response): Response { return $response->withHeader('Location', '/plugins/studio/editor.html')->withStatus(302); });
         $g->post('/settings/notifications/test', [\App\Admin\Controller\SettingsController::class, 'testTelegram']);
 
         // MCP key + options — inside the /admin/settings tabbed page

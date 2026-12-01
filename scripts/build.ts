@@ -1,3 +1,4 @@
+import './sync-plugin-locales.mjs';
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -46,6 +47,17 @@ for (const artifact of jsResult.outputs) {
   renameSync(artifact.path, dst)
   appJsName = `app.${hash}.js`
 }
+
+// Standalone plugin loader has no tracking dependencies.
+const pluginsResult = await Bun.build({
+  entrypoints: [join(root, 'resources/js/plugins.js')],
+  minify: true, target: 'browser', format: 'iife',
+})
+if (!pluginsResult.success || !pluginsResult.outputs[0]) {
+  console.error('Plugins build failed:', pluginsResult.logs)
+  process.exit(1)
+}
+writeFileSync(join(root, 'public/plugins.js'), await pluginsResult.outputs[0].text())
 
 // --- Build pixel.js → public/p.js (no hash, stable URL) ---
 // IIFE, for the same reason as the session player below: without it the bundle's
@@ -139,4 +151,5 @@ console.log(`  ${appCssName}`)
 console.log(`  ${sessionPlayerJs}`)
 console.log(`  ${sessionPlayerCss}`)
 console.log(`  public/p.js`)
+console.log(`  public/plugins.js`)
 console.log(`  public/assets/manifest.json`)

@@ -81,6 +81,7 @@ final class GetCampaignTool implements ToolInterface
                 7 => 'js redirect to trash url',
             ][$c->trashMode] ?? (string)$c->trashMode,
             'sticky_offer'    => $c->stickyOffer,
+            'conversion_popups' => $c->conversionPopups,
             'flows'           => $flows,
         ];
     }

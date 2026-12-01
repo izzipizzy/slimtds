@@ -13,7 +13,7 @@ jobs:
       # GitHub-hosted runners run the job on the host, so the service is published on
       # localhost:5432 and we alias db-test→127.0.0.1 via /etc/hosts (see step below).
       db-test:
-        image: postgres:18.6-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873
+        image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
         env: { POSTGRES_DB: slimtds_test, POSTGRES_USER: slimtds, POSTGRES_PASSWORD: slimtds }
         ports: ['5432:5432']
         options: >-
@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: echo "127.0.0.1 db-test" | sudo tee -a /etc/hosts
-      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.5'
           extensions: pdo_pgsql, intl, mbstring, sodium, sockets, gd

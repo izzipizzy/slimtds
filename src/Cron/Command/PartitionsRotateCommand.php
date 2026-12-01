@@ -45,6 +45,8 @@ final class PartitionsRotateCommand extends Command
             ['d' => $this->settings->getInt('retention_rrweb_days', 30)],
         );
 
+        $this->db->execute("DELETE FROM core.postback_requests WHERE received_at < now() - interval '30 days'");
+
         $out->writeln(sprintf('<info>created:</info> %d', count($created)));
         foreach ($created as $n) { $out->writeln("  + $n"); }
         $out->writeln(sprintf('<info>dropped:</info> %d', count($dropped)));

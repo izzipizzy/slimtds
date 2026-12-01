@@ -116,8 +116,8 @@ final class OfferRepository
     {
         $row = $this->db->fetchOne(
             <<<'SQL'
-                INSERT INTO core.offers (name, url, payout_default, currency, is_active, postback_urls)
-                VALUES (:name, :url, :payout_default, :currency, :is_active, :postback_urls::jsonb)
+                INSERT INTO core.offers (name, url, payout_default, currency, is_active, postback_urls, tracking)
+                VALUES (:name, :url, :payout_default, :currency, :is_active, :postback_urls::jsonb, :tracking::jsonb)
                 RETURNING *
             SQL,
             [
@@ -127,6 +127,7 @@ final class OfferRepository
                 'currency'       => (string)($data['currency'] ?? 'USD'),
                 'is_active'      => !empty($data['is_active']) ? 'true' : 'false',
                 'postback_urls'  => $this->encodePostbackUrls($data['postback_urls'] ?? []),
+                'tracking' => isset($data['tracking']) ? json_encode($data['tracking'], JSON_THROW_ON_ERROR) : '{}',
             ],
         );
         return Offer::fromRow($row);
@@ -144,6 +145,7 @@ final class OfferRepository
                     currency = :currency,
                     is_active = :is_active,
                     postback_urls = :postback_urls::jsonb,
+                    tracking = COALESCE(:tracking::jsonb, tracking),
                     updated_at = now()
                 WHERE id = :id
                 RETURNING *
@@ -156,6 +158,7 @@ final class OfferRepository
                 'currency'       => (string)($data['currency'] ?? 'USD'),
                 'is_active'      => !empty($data['is_active']) ? 'true' : 'false',
                 'postback_urls'  => $this->encodePostbackUrls($data['postback_urls'] ?? []),
+                'tracking' => isset($data['tracking']) ? json_encode($data['tracking'], JSON_THROW_ON_ERROR) : null,
             ],
         );
         return $row === null ? null : Offer::fromRow($row);
@@ -215,10 +218,11 @@ final class OfferRepository
      * Top-level paginated list with usage info (number of flows referencing each offer).
      * @return list<array{offer:Offer, flow_refs:int}>
      */
-    public function pageAll(int $page, int $perPage, ?string $q = null): array
+    public function pageAll(int $page, ?int $perPage, ?string $q = null): array
     {
-        $offset = max(0, ($page - 1) * $perPage);
-        $params = ['limit' => $perPage, 'offset' => $offset];
+        $offset = max(0, ($page - 1) * ($perPage ?? 0));
+        $params = $perPage !== null ? ['limit' => $perPage, 'offset' => $offset] : [];
+        $limitSql = $perPage !== null ? 'LIMIT :limit OFFSET :offset' : '';
         $where = '';
         if ($q !== null && trim($q) !== '') {
             $where = 'WHERE o.name ILIKE :q OR o.url ILIKE :q';
@@ -232,7 +236,7 @@ final class OfferRepository
             FROM core.offers o
             {$where}
             ORDER BY o.created_at DESC
-            LIMIT :limit OFFSET :offset
+            {$limitSql}
         ";
         $rows = $this->db->fetchAll($sql, $params);
         $out = [];

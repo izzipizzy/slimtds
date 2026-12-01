@@ -140,7 +140,7 @@ final class ClickRepository
     {
         [$where, $params] = $this->buildWhere($filters);
         $row = $this->db->fetchOne(
-            "SELECT count(*)                                                    AS clicks,
+            "SELECT count(DISTINCT c.id)                                        AS clicks,
                     count(DISTINCT c.visitor_uuid)                              AS uniq_visitors,
                     count(DISTINCT c.fp_js) FILTER (WHERE c.fp_js IS NOT NULL)  AS uniq_fp,
                     count(cv.id)                                                AS conversions,
@@ -255,8 +255,8 @@ final class ClickRepository
         $params['lim'] = $limit;
         $rows = $this->db->fetchAll(
             "SELECT COALESCE(NULLIF({$expr}, ''), '(none)')                     AS label,
-                    count(*)                                                     AS clicks,
-                    count(*) FILTER (WHERE c.is_uniq)                            AS uniq,
+                    count(DISTINCT c.id)                                         AS clicks,
+                    count(DISTINCT c.id) FILTER (WHERE c.is_uniq)                  AS uniq,
                     count(cv.id)                                                 AS conversions,
                     count(cv.id) FILTER (WHERE cv.status = 'approved')           AS approved,
                     COALESCE(sum(cv.payout) FILTER (WHERE cv.status = 'approved'), 0)::text AS payout

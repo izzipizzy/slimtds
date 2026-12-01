@@ -9,6 +9,7 @@ use DateTimeImmutable;
 final readonly class Offer
 {
     /**
+     * @param array<string,mixed> $tracking
      * @param list<string> $postbackUrls  Outgoing S2S postback URL templates
      */
     public function __construct(
@@ -22,6 +23,7 @@ final readonly class Offer
         public DateTimeImmutable $createdAt,
         public DateTimeImmutable $updatedAt,
         public array $postbackUrls = [],
+        public array $tracking = [],
     ) {}
 
     /** @param array<string,mixed> $row */
@@ -53,6 +55,7 @@ final readonly class Offer
             createdAt:     new DateTimeImmutable((string)$row['created_at']),
             updatedAt:     new DateTimeImmutable((string)$row['updated_at']),
             postbackUrls:  $postbackUrls,
+            tracking: is_array($row['tracking'] ?? null) ? $row['tracking'] : (json_decode((string)($row['tracking'] ?? '{}'), true) ?: []),
         );
     }
 }

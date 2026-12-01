@@ -34,7 +34,12 @@ final class ScriptController
         }
 
         $rate   = $this->settings->getInt('rrweb_sample_rate', 100);
-        $config = 'window.__slim=' . json_encode(['rate' => $rate]) . ";\n";
+        $pluginOrigin=rtrim((string)($_ENV['APP_URL']??''),'/');
+        if($pluginOrigin==='')$pluginOrigin=(string)$request->getUri()->withPath('')->withQuery('')->withFragment('');
+        $pluginFile=dirname($this->filePath).'/plugins.js';
+        $pluginVersion=is_file($pluginFile)?substr((string)hash_file('sha256',$pluginFile),0,16):'';
+        $pluginUrl=$pluginOrigin.'/plugins.js'.($pluginVersion!==''?'?v='.$pluginVersion:'');
+        $config = 'window.__slim=' . json_encode(['rate' => $rate, 'pluginsUrl'=>$pluginUrl]) . ";\n";
         $body   = $config . (string) file_get_contents($this->filePath);
         $etag = '"' . md5($body) . '"';
 

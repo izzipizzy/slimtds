@@ -6,6 +6,16 @@ namespace App\Engine;
 
 final class MacroExpander
 {
+    /** @param array<string,mixed> $tracking */
+    public function expandOffer(string $url, array $tracking, Context $ctx): string
+    {
+        $params = [];
+        foreach (\App\Shared\Tracking\OfferTracking::parameters($tracking) as $name => $source) {
+            $params[$name] = rawurlencode($this->resolve($source, '', $ctx) ?? '');
+        }
+        return \App\Shared\Tracking\OfferTracking::append($this->expand($url, $ctx), $params);
+    }
+
     public function expand(string $template, Context $ctx): string
     {
         return preg_replace_callback(

@@ -103,7 +103,7 @@ final class ClickHandler
             'location' => $resp->getHeaderLine('Location') ?: '-',
         ];
 
-        if ($test?->dry === true) {
+        if ($test->dry === true) {
             $text = '';
             foreach ($trace as $k => $v) {
                 $text .= str_pad($k, 10) . (string)$v . "\n";
@@ -151,7 +151,7 @@ final class ClickHandler
             $sticky = $flow->stickyOffer ?? $campaign->stickyOffer;
             $offer = $this->pickActiveOffer($flow->targetOffers, $ctx, $sticky);
             if ($offer !== null) {
-                $outUrl = $this->macros->expand($offer->url, $ctx);
+                $outUrl = $this->macros->expandOffer($offer->url, $offer->tracking, $ctx);
             } elseif (trim((string)($schemaConfig['url'] ?? '')) === '') {
                 // The flow targets offers but none of them can be served, and
                 // there is no static target to fall back on. That is the same
@@ -172,6 +172,12 @@ final class ClickHandler
 
         $resp = $this->schemas->get($schemaId)->respond($ctx, $outUrl, $schemaConfig, $response);
 
+        if (!$ctx->isBot && in_array($schemaId, [9, 12], true)) {
+            $resp = \App\Plugin\HtmlPluginInjector::inject(
+                $resp, $this->settings,
+                (string)$request->getUri()->withPath('/plugins.js')->withQuery('')->withFragment(''),
+            );
+        }
         $this->logClick($ctx, $campaign, $outUrl, $resp->getStatusCode(), $schemaId);
         $this->notifyIfAiSourced($ctx, $campaign, $outUrl);
 
@@ -312,7 +318,7 @@ final class ClickHandler
         if ($raw === '') return '';
         if (preg_match('/^\{offer:\s*([^}]+?)\s*\}$/', $raw, $m)) {
             $offer = $this->resolveOffer($m[1]);
-            return $offer === null ? '' : $this->macros->expand($offer->url, $ctx);
+            return $offer === null ? '' : $this->macros->expandOffer($offer->url, $offer->tracking, $ctx);
         }
         return $this->macros->expand($raw, $ctx);
     }

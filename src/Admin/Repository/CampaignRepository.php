@@ -84,8 +84,8 @@ final class CampaignRepository
 
         $row = $this->db->fetchOne(
             <<<'SQL'
-                INSERT INTO core.campaigns (slug, name, notes, is_active, trash_mode, trash_url, sticky_offer)
-                VALUES (:slug, :name, :notes, :is_active, :trash_mode, :trash_url, :sticky_offer)
+                INSERT INTO core.campaigns (slug, name, notes, is_active, trash_mode, trash_url, sticky_offer, conversion_popups)
+                VALUES (:slug, :name, :notes, :is_active, :trash_mode, :trash_url, :sticky_offer, :conversion_popups)
                 RETURNING *
             SQL,
             [
@@ -97,6 +97,7 @@ final class CampaignRepository
                 'trash_url'    => isset($data['trash_url']) && $data['trash_url'] !== '' ? (string)$data['trash_url'] : null,
                 // absent key → keep the DB default (true) so seeds/tests stay sticky
                 'sticky_offer' => array_key_exists('sticky_offer', $data) ? (!empty($data['sticky_offer']) ? 'true' : 'false') : 'true',
+                'conversion_popups' => !empty($data['conversion_popups']) ? 'true' : 'false',
             ],
         );
         return Campaign::fromRow($row);
@@ -116,6 +117,7 @@ final class CampaignRepository
             'trash_mode' => (int)($data['trash_mode'] ?? 0),
             'trash_url'  => isset($data['trash_url']) && $data['trash_url'] !== '' ? (string)$data['trash_url'] : null,
             'sticky_offer' => !empty($data['sticky_offer']) ? 'true' : 'false',
+            'conversion_popups' => array_key_exists('conversion_popups', $data) ? (!empty($data['conversion_popups']) ? 'true' : 'false') : null,
         ];
         $row = $this->db->fetchOne(
             <<<'SQL'
@@ -127,6 +129,7 @@ final class CampaignRepository
                     trash_mode = :trash_mode,
                     trash_url = :trash_url,
                     sticky_offer = :sticky_offer,
+                    conversion_popups = COALESCE(CAST(:conversion_popups AS boolean), conversion_popups),
                     updated_at = now()
                 WHERE id = :id
                 RETURNING *

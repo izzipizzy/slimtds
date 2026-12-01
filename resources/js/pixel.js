@@ -1,11 +1,13 @@
 import FingerprintJS from '@fingerprintjs/fingerprintjs'
 import { record } from 'rrweb'
+import { bootstrapPlugins } from './plugins/bootstrap.js'
 
 ;(function () {
   if (typeof document === 'undefined') return
 
   // ── Campaign ID resolution ──────────────────────────────────────────────
   const script = document.currentScript
+  bootstrapPlugins(script)
   let campaignId = null
   if (script) {
     campaignId = script.getAttribute('data-campaign') || null

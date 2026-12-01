@@ -8,12 +8,13 @@ beforeEach(function (): void {
     $this->reg = new NotificationRegistry();
 });
 
-test('definitions expose all four notifications with required keys', function (): void {
+test('definitions expose all notifications with required keys', function (): void {
     $defs = $this->reg->definitions();
     expect(array_keys($defs))->toBe([
         NotificationRegistry::AI_CLICK,
         NotificationRegistry::AI_PIXEL,
         NotificationRegistry::CONV_CLICK,
+        NotificationRegistry::CONV_UNATTRIBUTED,
         NotificationRegistry::CONV_PING,
     ]);
     foreach ($defs as $d) {
@@ -54,4 +55,9 @@ test('render falls back to the default template when override is empty', functio
 test('render leaves unknown placeholders untouched', function (): void {
     $out = $this->reg->render(NotificationRegistry::AI_CLICK, '{source} {unknown}', ['source' => 'g']);
     expect($out)->toBe('g {unknown}');
+});
+
+test('unattributed Telegram message includes escaped offer, event and raw-request link', function (): void {
+    $text = $this->reg->render(NotificationRegistry::CONV_UNATTRIBUTED, '', ['offer_name' => '<script>offer</script>', 'event' => 'registration', 'status' => 'pending', 'payout' => '0', 'reason' => 'invalid click ID', 'request_id' => 'unknown', 'player_id' => 'unknown', 'log_url' => 'https://tds.example/admin/conversions/postbacks/log-id']);
+    expect($text)->toContain('&lt;script&gt;offer&lt;/script&gt;', 'registration', 'invalid click ID', 'https://tds.example/admin/conversions/postbacks/log-id')->not->toContain('<script>');
 });

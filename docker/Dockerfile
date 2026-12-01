@@ -1,5 +1,5 @@
 # ===== Stage: assets-builder =====
-FROM oven/bun:1.4.3-alpine@sha256:629e17411f1f129dbec3af78d5af9c9f2a937435c80349437206c6b0b7422373 AS assets-builder
+FROM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS assets-builder
 
 WORKDIR /app
 
@@ -14,7 +14,7 @@ COPY tailwind.config.js ./
 RUN bun run build
 
 # ===== Stage: vendor =====
-FROM composer:2.10.3@sha256:af98f42dfff7c68ba8d53c2164fd9fde1087b7d449514baa38c418b1f6bc4bac AS vendor
+FROM composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 AS vendor
 
 WORKDIR /app
 
@@ -26,7 +26,7 @@ RUN composer dump-autoload --optimize --classmap-authoritative
 
 # ===== Stage: runtime =====
 # Pin the PHP 8.5 / FrankenPHP runtime for reproducible builds.
-FROM dunglas/frankenphp:1.13.2-php8.5.12-alpine@sha256:f4947926b4c5070176be7c72b03939e045f7ae9d249a3219cf9708bd5e6d0ff2 AS runtime
+FROM dunglas/frankenphp:1.14.0-php8.5.13-alpine@sha256:45b44e677ae199015523e2e4d4a3543cf852d15e9c2aa6dca0f441a959f749dc AS runtime
 
 # Системные зависимости для расширений
 RUN apk add --no-cache \
@@ -79,6 +79,8 @@ WORKDIR /app
 COPY --from=vendor    /app /app
 COPY --from=assets-builder /app/public/assets /app/public/assets
 COPY --from=assets-builder /app/public/p.js   /app/public/p.js
+COPY --from=assets-builder /app/public/plugins.js /app/public/plugins.js
+COPY --from=assets-builder /app/resources/offer-studio/locale-data.js /app/resources/offer-studio/locale-data.js
 
 COPY config/frankenphp/ /app/config/frankenphp/
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh

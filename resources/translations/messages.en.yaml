@@ -66,6 +66,8 @@ campaigns:
   slug: Slug
   is_active: Active
   sticky_offer: Pin offer to visitor
+  conversion_popups: Show popups
+  conversion_popups_hint: For this campaign only. Timing and other settings are shared in Settings → Plugins. The global switch must be enabled.
   sticky_offer_hint: One visitor always lands on the same offer (the split holds across traffic). Turn off to pick a weighted-random offer on every click.
   empty: No campaigns yet
   count:
@@ -743,3 +745,170 @@ test_link:
   flow_hint: 'Sends the request straight into this flow, skipping its filters — works even while the flow is switched off. Tests the offers and schema, not the filters.'
   extras: '&_geo=de swaps the country; drop &_dbg=1 to get the real redirect (the trace stays in the X-TDS-Debug header).'
   disabled: Test links are off — APP_SECRET is not set.
+
+# Offer integration editor
+offers.integration.title: "Click and parameter forwarding"
+offers.integration.intro: "Paste the supplied URL above. The template adds the click ID and selected parameters when a visitor follows the offer."
+offers.integration.profile: "Destination system"
+offers.integration.profiles.manual: "No template — configure URL parameters manually"
+offers.integration.profiles.affiliate_control: "Affiliate Control"
+offers.integration.profiles.keitaro: "Keitaro — send traffic to a campaign"
+offers.integration.profiles.custom: "Other affiliate network — custom parameter names"
+offers.integration.parameters_help: "Left: destination parameter. Right: value from our TDS. Disable unused parameters. Affiliate Control accepts extid and s1–s5."
+offers.integration.parameter: "URL parameter"
+offers.integration.value: "Value to forward"
+offers.integration.disabled: "Do not forward"
+offers.integration.remove: "Remove parameter"
+offers.integration.add: "+ Add parameter"
+offers.integration.missing_context: "Domain/button come from your site’s X-Lander-Host and X-Lander-Path. Missing values are empty. UTM values come from the incoming URL."
+offers.integration.conflicts: "These parameters already exist and keep their original values:"
+offers.integration.replace: "Replace configured parameters using the template"
+offers.integration.result: "Destination URL with macros"
+offers.integration.result_help: "The original URL is stored separately. Parameters are added per visit, without duplication on repeated saves."
+offers.integration.example: "Example click"
+offers.integration.example_help: "Synthetic values to check formatting. No destination is opened and no click is sent."
+offers.integration.postbacks: "Incoming postbacks: affiliate network setup"
+offers.integration.postbacks_help: "Copy a URL into the destination’s postback settings and select its event. The affiliate network expands these macros, not our TDS."
+offers.integration.save_first: "Save the offer first to generate URLs with its token."
+offers.integration.callback_base: "TDS callback address"
+offers.integration.callback_help: "This address affects only the examples below. Your affiliate network needs a publicly accessible TDS address."
+offers.integration.custom_help: "Replace CLICK_ID_MACRO, EVENT_ID_MACRO, PLAYER_ID_MACRO and amounts using your network’s documented macros."
+offers.integration.keitaro_help: "In Keitaro, capture our click_id as External ID and send S2S using {external_id}. This template returns a conversion and tid. Separate registration/deposit events require separate event rules in Keitaro."
+offers.integration.trigger: "Select event:"
+offers.integration.copy: "Copy"
+offers.integration.copied: "Copied"
+offers.integration.event_help: "Registration, first deposit and all deposits are separate events. Enabling both deposit categories reports the first action twice, once per category. request_id deduplicates within each event. Registration/deposits have payout=0; CPA/RevShare carry affiliate earnings."
+offers.integration.click_required: "The template requires a click ID parameter."
+offers.integration.click_conflict: "The click ID parameter already contains another value. Replace it using the template or select manual mode."
+offers.integration.event_filter: "Event"
+offers.integration.all_events: "All events"
+offers.integration.amount: "Action amount"
+offers.integration.events.conversion: "Conversion"
+offers.integration.events.registration: "Registration"
+offers.integration.events.first_deposit: "First deposit"
+offers.integration.events.deposit: "Deposit"
+offers.integration.events.cpa: "CPA payout"
+offers.integration.events.revshare: "RevShare"
+offers.integration.events.chargeback: "Chargeback"
+offers.integration.sources.click_id: "Our click ID · {click_id}"
+offers.integration.sources.lander_host: "Full site hostname · {lander_host}"
+offers.integration.sources.lander_domain: "Domain without final suffix · {lander_domain}"
+offers.integration.sources.lander_button: "Button · {lander_button}"
+offers.integration.sources.campaign_slug: "Campaign · {campaign_slug}"
+offers.integration.sources.utm_source: "UTM source"
+offers.integration.sources.utm_campaign: "UTM campaign"
+offers.integration.sources.utm_medium: "UTM medium"
+offers.integration.sources.utm_content: "UTM content"
+offers.integration.sources.utm_term: "UTM term"
+offers.integration.sources.country: "Country"
+offers.integration.sources.device: "Device"
+offers.integration.sources.browser: "Browser"
+offers.integration.sources.os: "OS"
+offers.integration.sources.visitor_uuid: "Visitor ID"
+offers.integration.quick_search: "Filter by part of the offer name \u2014 no Enter"
+offers.integration.show_all: "Show all examples"
+offers.integration.refund_help: "A chargeback is a separate event with negative affiliate earnings. approved here means the reversal event is confirmed."
+
+offers.integration.profiles.affilka: "Affilka / SOFTSWISS"
+offers.integration.affilka_parameters_help: "Affilka accepts custom dynamic parameters enabled by your program. Suggested names: click_id for our click, web_id for the domain, button for the button. Confirm supported names in your account or with your manager and rename them as needed. The click ID callback macro updates automatically."
+offers.integration.affilka_postbacks_help: "In Affilka: Campaigns → My postbacks → New postback; select Registration, First deposit or Any deposit. Macros use ${parameter_name}. For repeat deposits, replace EVENT_ID_MACRO with the exact unique transaction ID macro from your account. Registration and FTD are counted once per click. These examples track events without amounts or earnings; NGR is not your RevShare, so financial callbacks require separate program-specific setup."
+
+postback_logs:
+  title: Postback logs
+  notice: Every new delivery, including errors and retries. Logs are retained for 30 days.
+  search: Click ID, transaction ID or IP
+  result: Result
+  all: All results
+  reset: Reset
+  empty: No new postbacks yet. Previous history is not imported.
+  time: Time
+  method: Method
+  ip: Sender IP
+  click: Click ID
+  event: Event
+  response: Response / time
+  detail: Postback request
+  back: Back to logs
+  reveal: Show original values
+  hide: Hide secrets
+  related: All requests for this conversion
+  open: Requests
+  truncated: 'The beginning of the body is retained: up to 1 MiB for requests and 64 KiB for responses. Request size and SHA-256 refer to the full body.'
+  identity_missing: "No event ID: repeat deliveries are possible"
+  outcomes:
+    unattributed: Without click attribution
+    accepted: Accepted
+    updated: Updated
+    duplicate: Duplicate
+    rejected: Rejected
+    error: Error
+    received: Response not recorded
+  fields:
+    received_at: Received
+    method: Method
+    protocol: HTTP
+    source_ip: Sender IP
+    peer_ip: Connection IP
+    response_status: Response HTTP
+    duration_ms: Duration, ms
+    outcome: Result
+    click_id: Click ID
+    event_type: Event
+    request_id: Transaction ID
+    conversion_id: Conversion ID
+    campaign_name: Campaign
+    offer_name: Offer
+    request_bytes: Request bytes
+    response_bytes: Response bytes
+    request_sha256: Request SHA-256
+    uri: Request URL
+    headers: Request headers
+    network: Connection
+    request_display: Request body
+    response_headers: Response headers
+    response_display: Response body
+
+plugins:
+  tab: Plugins
+  title: Global plugins
+  scope: Plugins run independently of campaigns and the tracking pixel. Changes apply to every connected page.
+  conversion: Conversion elements
+  enable: Enable globally. Off by default.
+  delay: Delay before showing (seconds, 1–300)
+  count: Content insertions per page (3–5)
+  formats: Display formats
+  popup: Offer popup
+  sticky: Sticky action bar
+  card: Floating offer card
+  inline: Content insertions
+  translations: Offer translations (JSON)
+  language_hint: Browser languages are matched in preference order, including regional variants. Unsupported languages fall back to English (en), which is required. 77 language templates are included. Add all copy and offer terms in each visitor language.
+  sample_hint: Sample copy and example.com links are placeholders. Replace them with actual offers and URLs before enabling. No bonus amounts or terms are generated automatically.
+  save: Save global plugin settings
+  saved: Global plugin settings saved
+  install: Independent installation
+  install_hint: HTML page and proxy responses receive the loader automatically when enabled. For external pages, place this script before the closing body tag using your TDS origin. No pixel or campaign ID is required.
+  behavior: Requires the configured delay plus two types of trusted interaction separated by 500 ms. Known bots and webdriver are excluded. Floating elements use the browser top layer; inline elements stay in content. Configuration refreshes every 30 seconds on visible pages. No thanks hides all elements for 30 minutes in this tab.
+  disable: Disable globally
+  currency_hint: "Use {amount} in an offer value and add amounts, for example {\"USD\":500,\"EUR\":450,\"GBP\":400}. Currency comes from the GeoIP country; language only controls formatting. Unknown country or missing local amount uses USD. Amounts are configured per currency, without automatic exchange-rate conversion."
+
+  backdrop_title: Popup backdrop
+  backdrop_enabled: Dim background
+  backdrop_block: Block background interactions
+  backdrop_opacity: Darkness (%)
+  backdrop_blur: Background blur (px)
+  open_studio: "Open editor and global rotation"
+
+  summary: "Shared popup settings. Enable popups in each campaign; the global switch stops them everywhere."
+  pixel_hint: "If the pixel is already installed, it loads the plugin automatically. No website changes are needed."
+  ready_popups: "Three ready-made popups"
+  preview_title: "Conversion plugin popup previews"
+  studio_title: "Popup appearance"
+  studio_on: "Visitors currently see your own designs from Offer Studio. Delay, repeats and the bot check come from the settings above."
+  studio_off: "Visitors currently see the three built-in popups. Offer Studio lets you choose your own designs, offer texts and images."
+  studio_edit: "Open Offer Studio"
+  without_pixel: "Installation without the pixel"
+  invalid_delay: "Enter a delay between 1 and 300 seconds."
+
+  behavior_required: "Wait for visitor activity"
+  behavior_help: "In addition to the delay, require two different interaction types, such as a tap and a scroll. Known bots are always excluded."

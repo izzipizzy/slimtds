@@ -1230,3 +1230,15 @@ html[data-theme="dark"] {
   .session-player-speed { margin-left: auto; }
   .session-player-address { padding: 10px 12px; }
 }
+
+/* Offer URL composition and callback examples. */
+.offer-integration-form { max-width: 860px; }
+.integration-param-head, .integration-param-row { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(180px, 2fr) 32px; gap: 10px; align-items: center; }
+.integration-param-head { font-size: .7rem; color: var(--color-faint); margin: 16px 0 8px; }
+.integration-param-row { margin-bottom: 8px; }
+.integration-param-row input, .integration-preview textarea, .integration-postback textarea { font-family: var(--font-mono); font-size: .78rem; }
+.integration-preview, .integration-postback { background: var(--color-stone-50); border: 1px solid var(--color-stone-100); border-radius: 8px; padding: 16px; margin-top: 16px; }
+.integration-preview textarea, .integration-postback textarea { resize: vertical; overflow-wrap: anywhere; }
+.integration-notice { background: var(--color-stone-50); border-left: 3px solid var(--color-terra-400); padding: 12px; font-size: .8rem; margin: 12px 0; }
+.integration-postback strong { font-size: .85rem; }
+@media (max-width: 480px) { .integration-param-head, .integration-param-row { grid-template-columns: minmax(75px, 1fr) minmax(135px, 2fr) 24px; gap: 6px; } .integration-param-row .input { font-size: .75rem; padding-left: 6px; padding-right: 6px; } }

@@ -32,11 +32,13 @@ https://{$DOMAIN} {
     redir /docs /docs/ 301
 
     # ── PHP app: admin + machine endpoints (pixel/postback) ──
-    @app path /admin /admin/* /p.js /p/event /postback
+    @app path /admin /admin/* /p.js /plugins.js /plugins/* /p/event /postback
     handle @app {
         root * /app/public
-        @pjs path /p.js
+        @pjs path /p.js /plugins.js
         header @pjs Access-Control-Allow-Origin *
+        @pixelConfig path /p.js
+        rewrite @pixelConfig /index.php
         php_server
     }
 

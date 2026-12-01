@@ -33,14 +33,15 @@ test('production Caddyfiles are accepted by the runtime that serves them', funct
         }
 
         $command = [
-            'docker', 'run', '--rm',
-            '--volume', $repoRoot . ':/repo:ro',
-            '--workdir', '/repo',
+            // The runner may itself be a container using the host Docker
+            // socket. Its checkout path does not exist on that host; stream
+            // the actual file instead of trying to bind-mount the checkout.
+            'docker', 'run', '--rm', '--interactive',
             '--env', 'CF_LISTEN_PORT=' . $placeholders['CF_LISTEN_PORT'],
             '--env', 'DOMAIN=' . $placeholders['DOMAIN'],
             '--entrypoint', 'frankenphp',
             $matches[1],
-            'adapt', '--config', $relativePath, '--adapter', 'caddyfile',
+            'adapt', '--config', '/dev/stdin', '--adapter', 'caddyfile',
         ];
     } else {
         $this->markTestSkipped('neither frankenphp nor docker is available to parse the file');
@@ -48,7 +49,7 @@ test('production Caddyfiles are accepted by the runtime that serves them', funct
 
     $proc = proc_open(
         $command,
-        [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+        [0 => ['file', $repoRoot . '/' . $relativePath, 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
         $pipes,
         null,
         array_merge(getenv(), $placeholders),

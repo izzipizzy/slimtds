@@ -19,6 +19,7 @@ final class NotificationRegistry
     public const AI_CLICK   = 'ai_click';
     public const AI_PIXEL   = 'ai_pixel';
     public const CONV_CLICK = 'conv_click';
+    public const CONV_UNATTRIBUTED = 'conv_unattributed';
     public const CONV_PING  = 'conv_ping';
 
     /**
@@ -78,6 +79,12 @@ final class NotificationRegistry
                     'click_id'   => 'Click UUID',
                     'app_url'    => 'Admin base URL',
                 ],
+            ],
+            self::CONV_UNATTRIBUTED => [
+                'label' => 'Conversion without click attribution',
+                'has_sources' => false,
+                'default' => "⚠ <b>{offer_name}</b> · {event} · {status} · \${payout}\nБез привязки к клику: {reason}\nТранзакция: {request_id} · игрок: {player_id}\n{log_url}",
+                'macros' => ['offer_name' => 'Offer or campaign name', 'event' => 'Event', 'status' => 'Status', 'payout' => 'Payout', 'reason' => 'Attribution problem', 'request_id' => 'Transaction ID', 'player_id' => 'Player ID', 'log_url' => 'Raw request link'],
             ],
             self::CONV_PING => [
                 'label'       => 'Campaign ping — campaign-token postback without a click id',

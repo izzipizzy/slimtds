@@ -34,6 +34,7 @@ final class ConversionController
         $filters = [
             'campaign_id' => $params['campaign_id'] ?? null,
             'status'      => $params['status']      ?? null,
+            'event' => $params['event'] ?? null,
             'since'       => $params['since']       ?? null,
             'from'        => $range->from,
             'to'          => $range->to,

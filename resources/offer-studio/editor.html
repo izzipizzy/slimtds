@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offer Studio · slimTDS</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/admin/settings#plugins">slim<span>TDS</span></a>
+  <div class="bar-title">
+    <h1>Offer Studio</h1>
+    <p>Внешний вид попапов плагина PopUp</p>
+  </div>
+  <label class="switch">
+    <input type="checkbox" id="enabled" checked>
+    <span class="switch-track" aria-hidden="true"></span>
+    <span class="switch-text" id="enabled-text">Свои дизайны включены</span>
+  </label>
+  <button class="btn primary" id="save" type="button">Сохранить</button>
+</header>
+
+<p class="mode-note" id="mode-note" hidden>Студия выключена: посетители видят три стандартных попапа PopUp. Выбор ниже сохранится, но не будет показываться.</p>
+
+<main class="layout">
+  <div class="steps">
+    <section class="step" aria-labelledby="s1">
+      <div class="step-head">
+        <h2 id="s1"><span class="n">1</span>Дизайны</h2>
+        <span class="count" id="layouts-count"></span>
+      </div>
+      <div class="segmented" role="radiogroup" aria-label="Формат" id="filters"></div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <section class="step" aria-labelledby="s2">
+      <div class="step-head">
+        <h2 id="s2"><span class="n">2</span>Тексты офферов</h2>
+        <span class="count" id="offers-count"></span>
+      </div>
+      <div class="row">
+        <input class="search" id="offer-search" type="search" placeholder="Поиск по тексту или стране" aria-label="Поиск офферов">
+        <div class="segmented small" role="radiogroup" aria-label="Офферов в одном окне" id="per-window"></div>
+      </div>
+      <table class="offers">
+        <thead><tr><th class="c"></th><th>Текст</th><th>Тип</th><th>Сумма, USD</th></tr></thead>
+        <tbody id="offers"></tbody>
+      </table>
+      <details class="locked" id="locked-wrap">
+        <summary id="locked-summary"></summary>
+        <p class="hint">У этих офферов нет проверенной суммы в долларах. Чтобы не показывать посетителю выдуманные деньги, они недоступны.</p>
+        <table class="offers muted"><tbody id="offers-locked"></tbody></table>
+      </details>
+    </section>
+
+    <section class="step" aria-labelledby="s3">
+      <div class="step-head">
+        <h2 id="s3"><span class="n">3</span>Картинки</h2>
+        <span class="count" id="art-count"></span>
+      </div>
+      <div class="segmented" role="radiogroup" aria-label="Тип картинки" id="art-filters"></div>
+      <div class="art" id="art"></div>
+    </section>
+
+    <details class="step advanced">
+      <summary><h2>Дополнительно</h2><span class="hint">фон под попапом</span></summary>
+      <div class="sliders">
+        <label>Затемнение <output id="opacity-out"></output><input type="range" id="opacity" min="0" max="95" step="5"></label>
+        <label>Размытие <output id="blur-out"></output><input type="range" id="blur" min="0" max="24" step="1"></label>
+      </div>
+    </details>
+  </div>
+
+  <aside class="preview" aria-label="Превью">
+    <div class="preview-bar">
+      <div class="segmented small" role="radiogroup" aria-label="Устройство" id="device"></div>
+      <select id="lang" aria-label="Язык посетителя"></select>
+      <select id="country" aria-label="Страна посетителя"></select>
+      <button class="btn icon" id="shuffle" type="button" aria-label="Другая комбинация" title="Другая комбинация">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6h3.5c2 0 3 1 4.2 3l1.2 2c1.2 2 2.2 3 4.1 3H17M3 14h3.5c1 0 1.7-.3 2.3-.9M12 6.9c.6-.6 1.3-.9 2.2-.9H17m-2-2 2 2-2 2m0 4 2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="stage" id="stage"></div>
+    <p class="caption" id="caption"></p>
+    <div class="summary" id="summary"></div>
+    <p class="hint">Задержка показа, повторы и проверка «не бот» берутся из <a href="/admin/settings#plugins">настроек PopUp</a>. Клик ведёт по основной ссылке сайта.</p>
+    <details class="stats">
+      <summary>Статистика</summary>
+      <p class="hint">Появится после включения: показы, клики и CTR по каждому дизайну, тексту и картинке за 30 дней.</p>
+    </details>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="editor.js"></script>
+</body>
+</html>

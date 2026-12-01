@@ -116,12 +116,14 @@ test('a later direct visit is not given the earlier visit\'s source', function (
     // visitor legitimately has an old sourced visit and a fresh unsourced one.
     // Reading the earliest non-NULL row would hand the evening's direct arrival
     // the morning's Google — the exact misattribution this ordering prevents.
+    // Timestamps are clamped to the current month: partitions:rotate creates none
+    // for the previous one, so "8 hours ago" must not cross a month boundary.
     $vRepeat = '00000000-0000-7000-8000-0000000000e4';
     $this->db->execute(
         "INSERT INTO stats.pixel_events (campaign_id, visitor_uuid, referer, entry_referer, created_at)
          VALUES
-            (:c, :v, 'https://www.google.com/search?q=x', 'https://www.google.com/search?q=x', now() - interval '8 hours'),
-            (:c, :v, 'https://lander.test/', NULL,                                             now() - interval '2 minutes')",
+            (:c, :v, 'https://www.google.com/search?q=x', 'https://www.google.com/search?q=x', GREATEST(date_trunc('month', now()), now() - interval '8 hours')),
+            (:c, :v, 'https://lander.test/', NULL,                                             GREATEST(date_trunc('month', now()) + interval '1 second', now() - interval '2 minutes'))",
         ['c' => ENTRY_CAMPAIGN, 'v' => $vRepeat],
     );
     $this->db->execute(
@@ -181,8 +183,8 @@ test('with two sourced visits the column and the filter agree on the newest', fu
     $this->db->execute(
         "INSERT INTO stats.pixel_events (campaign_id, visitor_uuid, referer, entry_referer, created_at)
          VALUES
-            (:c, :v, 'https://www.google.com/search?q=a', 'https://www.google.com/search?q=a', now() - interval '6 hours'),
-            (:c, :v, 'https://www.bing.com/search?q=b',   'https://www.bing.com/search?q=b',   now() - interval '3 minutes')",
+            (:c, :v, 'https://www.google.com/search?q=a', 'https://www.google.com/search?q=a', GREATEST(date_trunc('month', now()), now() - interval '6 hours')),
+            (:c, :v, 'https://www.bing.com/search?q=b',   'https://www.bing.com/search?q=b',   GREATEST(date_trunc('month', now()) + interval '1 second', now() - interval '3 minutes'))",
         ['c' => ENTRY_CAMPAIGN, 'v' => $vTwo],
     );
     $this->db->execute(

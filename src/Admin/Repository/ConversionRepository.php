@@ -122,6 +122,10 @@ final class ConversionRepository
             $cond[] = 'cv.status = :status';
             $params['status'] = (string)$filters['status'];
         }
+        if (!empty($filters['event'])) {
+            $cond[] = 'cv.event_type = :event';
+            $params['event'] = (string)$filters['event'];
+        }
         // The filter bar's day range (from/to, inclusive) wins over the legacy
         // ISO 'since' of old deep links.
         $from = DateRange::day($filters['from'] ?? null);

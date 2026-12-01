@@ -139,6 +139,12 @@ $renderSettings = function () use ($campaign, $action, $errors, $csrf_token, $ti
                 <?= e(t('campaigns.sticky_offer')) ?>
             </label>
             <p style="font-size:0.78rem;color:var(--color-stone-500);margin:4px 0 0;font-family:var(--font-sans)"><?= e(t('campaigns.sticky_offer_hint')) ?></p>
+            <input type="hidden" name="conversion_popups" value="0">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.875rem;font-family:var(--font-sans);color:var(--color-stone-700);margin-top:16px">
+                <input type="checkbox" id="conversion_popups" name="conversion_popups" value="1" aria-describedby="conversion-popups-hint" <?= old('conversion_popups', $campaign?->conversionPopups ?? false) ? 'checked' : '' ?>>
+                <?= e(t('campaigns.conversion_popups')) ?>
+            </label>
+            <p id="conversion-popups-hint" style="font-size:0.78rem;color:var(--color-stone-500);margin:4px 0 0;font-family:var(--font-sans)"><?= e(t('campaigns.conversion_popups_hint')) ?></p>
         </div>
 
         <div style="display:flex;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--color-border-soft)">

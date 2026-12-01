@@ -91,3 +91,35 @@ test('full flow: login → campaign → offer → flow → click → postback �
     $page->navigate(browserUrl('/admin/conversions'));
     $page->assertSee('10.00');
 });
+
+
+test('postback logs require authentication and expose the incoming delivery after login', function (): void {
+    $page = visit(browserUrl('/admin/conversions/postbacks'));
+    $page->assertPathIs('/admin/login');
+    $page->fill('login', 'admin')->fill('password', 'e2e-pass')->press('button[type=submit]');
+    $pdo = browserPdo();
+    $id = (string)$pdo->query('SELECT id FROM core.postback_requests ORDER BY received_at DESC LIMIT 1')->fetchColumn();
+    expect($id)->not->toBe('');
+    $page->navigate(browserUrl('/admin/conversions/postbacks/' . $id));
+    $page->assertPathIs('/admin/conversions/postbacks/' . $id)->assertSee('200');
+    $page->navigate(browserUrl('/admin/conversions/postbacks'));
+    $page->assertPathIs('/admin/conversions/postbacks');
+});
+
+test('invalid partner click IDs produce visible unattributed conversions and linked request logs', function (): void {
+    $pdo = browserPdo();
+    $token = (string)$pdo->query("SELECT postback_token FROM core.offers WHERE name = 'E2E Offer' LIMIT 1")->fetchColumn();
+    expect($token)->not->toBe('');
+    $context = stream_context_create(['http' => ['ignore_errors' => true, 'follow_location' => 0]]);
+    $result = file_get_contents(browserUrl('/postback?' . http_build_query(['token' => $token, 'subid' => '$', 'event' => 'registration'])), false, $context);
+    expect(json_decode((string)$result, true)['attributed'])->toBeFalse();
+    $id = (string)$pdo->query("SELECT id FROM core.postback_requests WHERE outcome = 'unattributed' ORDER BY received_at DESC LIMIT 1")->fetchColumn();
+    $page = visit(browserUrl('/admin/login'));
+    $page->fill('login', 'admin')->fill('password', 'e2e-pass')->press('button[type=submit]');
+    $page->navigate(browserUrl('/admin/conversions'));
+    $page->assertSee('invalid click ID');
+    $page->navigate(browserUrl('/admin/conversions/postbacks/' . $id));
+    $page->assertSee('202')->assertSee('registration');
+    $page->navigate(browserUrl('/admin/settings'));
+    $page->assertPathIs('/admin/settings');
+});

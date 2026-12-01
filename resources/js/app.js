@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs'
+import offerIntegration from './offer-integration.js'
 import * as echarts from 'echarts/core'
 import { LineChart } from 'echarts/charts'
 import { GridComponent, LegendComponent, TitleComponent, TooltipComponent } from 'echarts/components'
@@ -7,6 +8,21 @@ import { CanvasRenderer } from 'echarts/renderers'
 echarts.use([LineChart, GridComponent, LegendComponent, TitleComponent, TooltipComponent, CanvasRenderer])
 
 window.Alpine = Alpine
+Alpine.data('offerIntegration', offerIntegration)
+Alpine.data('offersQuickFilter', (options) => ({
+  q: options.q || '',
+  names: Object.fromEntries(Object.entries(options.names).map(([id, name]) => [id, name.toLocaleLowerCase()])),
+  init() {
+    this.$watch('q', (q) => {
+      const url = new URL(window.location.href)
+      q ? url.searchParams.set('q', q) : url.searchParams.delete('q')
+      url.searchParams.delete('page')
+      history.replaceState(null, '', url)
+    })
+  },
+  visible(id) { return (this.names[id] || '').includes(this.q.trim().toLocaleLowerCase()) },
+  get matchedCount() { return Object.keys(this.names).filter(id => this.visible(id)).length },
+}))
 
 Alpine.data('flowBuilder', (opts) => ({
   filters: opts.initialFilters && opts.initialFilters.length ? opts.initialFilters : [],

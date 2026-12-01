@@ -66,6 +66,8 @@ campaigns:
   slug: Идентификатор
   is_active: Активна
   sticky_offer: Закреплять оффер за визитором
+  conversion_popups: Показывать попапы
+  conversion_popups_hint: Только для этой кампании. Время показа и остальные настройки общие — в Настройки → Плагины. Глобальный переключатель должен быть включён.
   sticky_offer_hint: Один визитор всегда попадает на один оффер (сплит держится на трафике). Выключи — и оффер выбирается взвешенным рандомом на каждый клик.
   empty: Кампаний пока нет
   count:
@@ -759,3 +761,170 @@ test_link:
   flow_hint: 'Направляет запрос сразу в этот поток, минуя его фильтры — работает даже для выключенного потока. Проверяет офферы и схему, а не фильтры.'
   extras: '&_geo=de — подменить страну; уберите &_dbg=1, чтобы получить настоящий редирект (разбор останется в заголовке X-TDS-Debug).'
   disabled: Тестовые ссылки выключены — не задан APP_SECRET.
+
+# Offer integration editor
+offers.integration.title: "Передача клика и параметров"
+offers.integration.intro: "Вставьте полученную ссылку выше. Шаблон добавит ID клика и выбранные параметры при переходе посетителя."
+offers.integration.profile: "Система получателя"
+offers.integration.profiles.manual: "Без шаблона — параметры в URL вручную"
+offers.integration.profiles.affiliate_control: "Affiliate Control"
+offers.integration.profiles.keitaro: "Keitaro — отправляем трафик в кампанию"
+offers.integration.profiles.custom: "Другая партнёрка — свои имена параметров"
+offers.integration.parameters_help: "Слева — параметр принимающей системы, справа — значение из нашего TDS. Ненужные параметры можно отключить. Affiliate Control принимает extid и s1–s5."
+offers.integration.parameter: "Параметр в ссылке"
+offers.integration.value: "Что передаём"
+offers.integration.disabled: "Не передавать"
+offers.integration.remove: "Удалить параметр"
+offers.integration.add: "+ Добавить параметр"
+offers.integration.missing_context: "Домен и кнопка берутся из X-Lander-Host и X-Lander-Path вашего сайта. Если данных нет, значение будет пустым. UTM берутся из входящего URL."
+offers.integration.conflicts: "Эти параметры уже есть в исходной ссылке и сохранят свои значения:"
+offers.integration.replace: "Заменить выбранные параметры настройками шаблона"
+offers.integration.result: "Итоговый URL с макросами"
+offers.integration.result_help: "Исходная ссылка хранится отдельно. Эти параметры добавляются при каждом переходе — повторное сохранение их не дублирует."
+offers.integration.example: "Пример одного клика"
+offers.integration.example_help: "Это вымышленные значения для проверки формата. Ссылка не открывается и тестовый клик не отправляется."
+offers.integration.postbacks: "Входящие постбэки: что поставить в партнёрке"
+offers.integration.postbacks_help: "Скопируйте нужный URL в настройку постбэка получателя и выберите соответствующее событие. Макросы в этих ссылках подставляет партнёрка, а не наш TDS."
+offers.integration.save_first: "Сначала сохраните оффер: после сохранения появятся ссылки с его токеном."
+offers.integration.callback_base: "Адрес TDS для приёма постбэков"
+offers.integration.callback_help: "Этот адрес используется только в примерах ниже. Для партнёрки нужен доступный извне адрес вашего TDS."
+offers.integration.custom_help: "В универсальном шаблоне замените CLICK_ID_MACRO, EVENT_ID_MACRO, PLAYER_ID_MACRO и суммы на макросы из документации вашей партнёрки."
+offers.integration.keitaro_help: "В Keitaro настройте приём нашего click_id в External ID и отправку S2S с {external_id}. Этот шаблон возвращает конверсию и tid. Для отдельных регистраций/депозитов нужны отдельные правила событий в Keitaro."
+offers.integration.trigger: "Событие в кабинете:"
+offers.integration.copy: "Копировать"
+offers.integration.copied: "Скопировано"
+offers.integration.event_help: "Регистрация, первый депозит и все депозиты — разные события. Если включены первый и все депозиты, первое действие придёт в двух категориях. request_id защищает от повторной доставки внутри события. Регистрации и депозиты не начисляют заработок: payout=0; CPA/RevShare передают вознаграждение."
+offers.integration.click_required: "Для шаблона нужен параметр с ID клика."
+offers.integration.click_conflict: "Параметр ID клика уже задан другим значением. Замените его настройкой шаблона или выберите ручной режим."
+offers.integration.event_filter: "Событие"
+offers.integration.all_events: "Все события"
+offers.integration.amount: "Сумма действия"
+offers.integration.events.conversion: "Конверсия"
+offers.integration.events.registration: "Регистрация"
+offers.integration.events.first_deposit: "Первый депозит"
+offers.integration.events.deposit: "Депозит"
+offers.integration.events.cpa: "CPA-выплата"
+offers.integration.events.revshare: "RevShare"
+offers.integration.events.chargeback: "Отмена выплаты"
+offers.integration.sources.click_id: "ID нашего клика · {click_id}"
+offers.integration.sources.lander_host: "Полный домен сайта · {lander_host}"
+offers.integration.sources.lander_domain: "Домен без последней зоны · {lander_domain}"
+offers.integration.sources.lander_button: "Кнопка · {lander_button}"
+offers.integration.sources.campaign_slug: "Кампания · {campaign_slug}"
+offers.integration.sources.utm_source: "UTM source"
+offers.integration.sources.utm_campaign: "UTM campaign"
+offers.integration.sources.utm_medium: "UTM medium"
+offers.integration.sources.utm_content: "UTM content"
+offers.integration.sources.utm_term: "UTM term"
+offers.integration.sources.country: "Страна"
+offers.integration.sources.device: "Устройство"
+offers.integration.sources.browser: "Браузер"
+offers.integration.sources.os: "ОС"
+offers.integration.sources.visitor_uuid: "ID посетителя"
+offers.integration.quick_search: "\u041f\u043e\u0438\u0441\u043a \u043f\u043e \u0447\u0430\u0441\u0442\u0438 \u043d\u0430\u0437\u0432\u0430\u043d\u0438\u044f \u2014 \u0431\u0435\u0437 Enter"
+offers.integration.show_all: "\u041f\u043e\u043a\u0430\u0437\u0430\u0442\u044c \u0432\u0441\u0435 \u043f\u0440\u0438\u043c\u0435\u0440\u044b"
+offers.integration.refund_help: "\u041e\u0442\u043c\u0435\u043d\u0430 \u0432\u044b\u043f\u043b\u0430\u0442\u044b \u043f\u0440\u0438\u0445\u043e\u0434\u0438\u0442 \u043e\u0442\u0434\u0435\u043b\u044c\u043d\u044b\u043c \u0441\u043e\u0431\u044b\u0442\u0438\u0435\u043c: \u0432\u043e\u0437\u043d\u0430\u0433\u0440\u0430\u0436\u0434\u0435\u043d\u0438\u0435 \u0437\u0430\u043f\u0438\u0441\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u0441 \u043c\u0438\u043d\u0443\u0441\u043e\u043c. approved \u0432 \u044d\u0442\u043e\u043c \u043f\u0440\u0438\u043c\u0435\u0440\u0435 \u043e\u0437\u043d\u0430\u0447\u0430\u0435\u0442 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d\u043d\u043e\u0435 \u0441\u043e\u0431\u044b\u0442\u0438\u0435 \u043e\u0442\u043c\u0435\u043d\u044b."
+
+offers.integration.profiles.affilka: "Affilka / SOFTSWISS"
+offers.integration.affilka_parameters_help: "Affilka принимает custom dynamic parameters, разрешённые вашей партнёркой. click_id — ID нашего клика; web_id — домен; button — кнопка. Это предлагаемые имена, а не обязательные поля Affilka: уточните их в кабинете или у менеджера и при необходимости переименуйте. Макрос возврата ID клика обновится автоматически."
+offers.integration.affilka_postbacks_help: "В Affilka: Campaigns → My postbacks → New postback; выберите Registration, First deposit или Any deposit. Макросы имеют формат ${имя_параметра}. Для повторных депозитов обязательно замените EVENT_ID_MACRO на точный макрос уникального ID транзакции из вашего кабинета. Регистрация и первый депозит учитываются по одному разу на клик. Эти примеры фиксируют события без суммы и заработка; NGR не равен вашему RevShare, поэтому финансовые постбэки нужно настроить отдельно по условиям партнёрки."
+
+postback_logs:
+  title: Логи постбэков
+  notice: Каждая новая доставка, включая ошибки и повторы. История хранится 30 дней.
+  search: Click ID, ID транзакции или IP
+  result: Результат
+  all: Все результаты
+  reset: Сбросить
+  empty: Новых постбэков пока нет. Старую историю не переносим.
+  time: Время
+  method: Метод
+  ip: IP отправителя
+  click: Click ID
+  event: Событие
+  response: Ответ / время
+  detail: Запрос постбэка
+  back: К журналу
+  reveal: Показать исходные значения
+  hide: Скрыть секреты
+  related: Все запросы этой конверсии
+  open: Запросы
+  truncated: 'Сохранено начало тела: до 1 МиБ для запроса и 64 КиБ для ответа. Размер и SHA-256 запроса относятся к полному телу.'
+  identity_missing: "Нет ID события: возможны повторные доставки"
+  outcomes:
+    unattributed: Без привязки к клику
+    accepted: Принят
+    updated: Обновлён
+    duplicate: Повтор
+    rejected: Отклонён
+    error: Ошибка
+    received: Ответ не записан
+  fields:
+    received_at: Получен
+    method: Метод
+    protocol: HTTP
+    source_ip: IP отправителя
+    peer_ip: IP соединения
+    response_status: HTTP ответа
+    duration_ms: Время, мс
+    outcome: Результат
+    click_id: Click ID
+    event_type: Событие
+    request_id: ID транзакции
+    conversion_id: ID конверсии
+    campaign_name: Кампания
+    offer_name: Офер
+    request_bytes: Байт запроса
+    response_bytes: Байт ответа
+    request_sha256: SHA-256 запроса
+    uri: URL запроса
+    headers: Заголовки запроса
+    network: Соединение
+    request_display: Тело запроса
+    response_headers: Заголовки ответа
+    response_display: Тело ответа
+
+plugins:
+  tab: Плагины
+  title: Глобальные плагины
+  scope: Плагины работают независимо от кампаний и пикселя. Изменения применяются ко всем подключённым страницам.
+  conversion: Конверсионные элементы
+  enable: Включить глобально. По умолчанию выключено.
+  delay: Задержка показа (секунды, 1–300)
+  count: Вставок в контент на странице (3–5)
+  formats: Форматы показа
+  popup: Попап с оферами
+  sticky: Закреплённая панель кнопок
+  card: Плавающая карточка офера
+  inline: Вставки в контент
+  translations: Переводы оферов (JSON)
+  language_hint: Языки браузера проверяются в порядке предпочтения с учётом региональных вариантов. Для неподдерживаемых языков используется обязательный английский (en). Включены шаблоны 77 языков. Добавьте тексты и условия на каждом языке посетителей.
+  sample_hint: Примеры текстов и ссылки example.com — заглушки. Замените их реальными оферами и URL перед включением. Суммы бонусов и условия автоматически не придумываются.
+  save: Сохранить глобальные настройки
+  saved: Глобальные настройки плагинов сохранены
+  install: Независимое подключение
+  install_hint: Загрузчик автоматически добавляется в ответы HTML-страниц и прокси при включении. На внешних страницах разместите этот скрипт перед закрывающим body, указав домен TDS. Пиксель и ID кампании не нужны.
+  behavior: Нужны заданная задержка и два типа реальных действий с интервалом от 500 мс. Известные боты и webdriver исключаются. Плавающие элементы используют верхний слой браузера; вставки остаются в контенте. Настройки обновляются каждые 30 секунд на видимых страницах. Отказ скрывает все элементы на 30 минут в этой вкладке.
+  disable: Выключить глобально
+  currency_hint: "Используйте {amount} в value офера и добавьте amounts, например {\"USD\":500,\"EUR\":450,\"GBP\":400}. Валюта определяется по стране GeoIP; язык влияет только на формат. Если страна неизвестна или нет суммы для местной валюты, используется USD. Суммы задаются для каждой валюты, без автоматического пересчёта курса."
+
+  backdrop_title: Подложка попапа
+  backdrop_enabled: Затемнять фон
+  backdrop_block: Блокировать взаимодействие с фоном
+  backdrop_opacity: Затемнение (%)
+  backdrop_blur: Размытие фона (px)
+  open_studio: "Редактор и глобальная ротация"
+
+  summary: "Общие настройки попапов. Показы включаются отдельно в каждой кампании; глобальный переключатель останавливает их везде."
+  pixel_hint: "Если пиксель уже установлен, плагин загрузится вместе с ним. Повторно подключать сайты не нужно."
+  ready_popups: "Три готовых попапа"
+  preview_title: "Готовые попапы конверсионного плагина"
+  studio_title: "Внешний вид попапов"
+  studio_on: "Сейчас показываются свои дизайны из Offer Studio. Задержка, повторы и проверка «не бот» берутся из настроек выше."
+  studio_off: "Сейчас показываются три стандартных попапа. В Offer Studio можно выбрать свои дизайны, тексты офферов и картинки."
+  studio_edit: "Открыть Offer Studio"
+  without_pixel: "Подключение без пикселя"
+  invalid_delay: "Укажи задержку от 1 до 300 секунд."
+
+  behavior_required: "Ждать активности посетителя"
+  behavior_help: "Дополнительно к задержке нужны два разных типа взаимодействия: например, нажатие и прокрутка. Фильтр известных ботов работает всегда."

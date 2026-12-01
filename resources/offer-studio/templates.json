@@ -1,0 +1,242 @@
+[
+  {
+    "id": "split",
+    "name": "Split spotlight",
+    "format": "Modal"
+  },
+  {
+    "id": "choice",
+    "name": "Choose your bonus",
+    "format": "Modal"
+  },
+  {
+    "id": "chest",
+    "name": "Midnight chest",
+    "format": "Modal"
+  },
+  {
+    "id": "editorial",
+    "name": "The editorial break",
+    "format": "Inline"
+  },
+  {
+    "id": "horizon",
+    "name": "Crystal horizon",
+    "format": "Banner"
+  },
+  {
+    "id": "compact",
+    "name": "Compact invitation",
+    "format": "Floating card"
+  },
+  {
+    "id": "sticky",
+    "name": "Always in reach",
+    "format": "Sticky bar"
+  },
+  {
+    "id": "drawer",
+    "name": "A little more room",
+    "format": "Side drawer"
+  },
+  {
+    "id": "ticket",
+    "name": "The welcome ticket",
+    "format": "Inline"
+  },
+  {
+    "id": "poster",
+    "name": "Gold statement",
+    "format": "Poster"
+  },
+  {
+    "id": "sheet",
+    "name": "A softer landing",
+    "format": "Bottom sheet"
+  },
+  {
+    "id": "selector",
+    "name": "Pick your path",
+    "format": "Inline selector"
+  },
+  {
+    "id": "beast-portrait",
+    "name": "After-dark portrait",
+    "format": "Modal",
+    "offerIds": [
+      "offer-20",
+      "offer-11",
+      "offer-2"
+    ],
+    "artIds": [
+      "archive-ref-1",
+      "archive-ref-56",
+      "source-2"
+    ]
+  },
+  {
+    "id": "gem-ladder",
+    "name": "Deposit ladder",
+    "format": "Modal",
+    "offerIds": [
+      "offer-10",
+      "offer-2",
+      "offer-13"
+    ],
+    "artIds": [
+      "source-4",
+      "source-1",
+      "source-2"
+    ]
+  },
+  {
+    "id": "nova-portrait",
+    "name": "Portrait and perks",
+    "format": "Modal",
+    "offerIds": [
+      "offer-1",
+      "offer-14",
+      "offer-24"
+    ],
+    "artIds": [
+      "archive-ref-76",
+      "archive-ref-75",
+      "archive-ref-109"
+    ]
+  },
+  {
+    "id": "rhino-board",
+    "name": "Rocker bonus board",
+    "format": "Modal",
+    "offerIds": [
+      "offer-20",
+      "offer-25",
+      "offer-24"
+    ],
+    "artIds": [
+      "archive-ref-89",
+      "archive-ref-93",
+      "archive-ref-98"
+    ]
+  },
+  {
+    "id": "inferno-ledger",
+    "name": "Casino offer ledger",
+    "format": "Inline",
+    "offerIds": [
+      "offer-12",
+      "offer-11",
+      "offer-14"
+    ],
+    "artIds": [
+      "archive-ref-56",
+      "archive-ref-118",
+      "archive-ref-127"
+    ]
+  },
+  {
+    "id": "owl-spins",
+    "name": "Free-spin showcase",
+    "format": "Modal",
+    "offerIds": [
+      "offer-24",
+      "offer-19",
+      "offer-26"
+    ],
+    "artIds": [
+      "archive-ref-109",
+      "archive-ref-113",
+      "archive-ref-76"
+    ]
+  },
+  {
+    "id": "velo-return",
+    "name": "Neon return panel",
+    "format": "Modal",
+    "offerIds": [
+      "offer-25",
+      "offer-11",
+      "offer-20"
+    ],
+    "artIds": [
+      "archive-ref-118",
+      "archive-ref-117",
+      "archive-ref-97"
+    ]
+  },
+  {
+    "id": "cosmic-panel",
+    "name": "Cosmic side panel",
+    "format": "Side drawer",
+    "offerIds": [
+      "offer-5",
+      "offer-1",
+      "offer-2"
+    ],
+    "artIds": [
+      "archive-ref-87",
+      "archive-ref-56",
+      "source-4"
+    ]
+  },
+  {
+    "id": "mel-choice",
+    "name": "Casino choice rail",
+    "format": "Modal",
+    "offerIds": [
+      "offer-7",
+      "offer-27",
+      "offer-6"
+    ],
+    "artIds": [
+      "archive-ref-125",
+      "archive-ref-127",
+      "source-4"
+    ]
+  },
+  {
+    "id": "royal-receipt",
+    "name": "Royal bonus receipt",
+    "format": "Inline",
+    "offerIds": [
+      "offer-12",
+      "offer-11",
+      "offer-13"
+    ],
+    "artIds": [
+      "archive-ref-56",
+      "archive-ref-76",
+      "archive-ref-77"
+    ]
+  },
+  {
+    "id": "weekend-shelves",
+    "name": "Weekend bonus shelves",
+    "format": "Inline",
+    "offerIds": [
+      "offer-16",
+      "offer-17",
+      "offer-18"
+    ],
+    "artIds": [
+      "archive-ref-82",
+      "archive-ref-85",
+      "archive-ref-86"
+    ]
+  },
+  {
+    "id": "bonus-ribbon",
+    "name": "Bonus ribbon",
+    "format": "Sticky bar",
+    "offerIds": [
+      "offer-10",
+      "offer-20",
+      "offer-24"
+    ],
+    "artIds": [
+      "archive-ref-125",
+      "archive-ref-127",
+      "archive-ref-118"
+    ]
+  }
+]

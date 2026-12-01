@@ -18,8 +18,10 @@
         file_server
     }
 
-    @pjs path /p.js
+    @pjs path /p.js /plugins.js
     header @pjs Access-Control-Allow-Origin *
 
+    @pixelConfig path /p.js
+    rewrite @pixelConfig /index.php
     php_server
 }

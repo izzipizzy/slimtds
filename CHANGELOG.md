@@ -9,6 +9,45 @@ public parent. A prepared target may carry a `## [x.y.z]` heading when explicitl
 marked as unpublished; all predecessor headings must name published releases.
 Versions before the public repository remain under the plain heading at the bottom.
 
+## [0.9.0] — 2026-12-01
+
+### Popups and Offer Studio
+
+- A conversion plugin shows popups on sites that carry the pixel. Off by default
+  globally and per campaign. Three built-in designs, a 1–300 second delay, an
+  activity check, bot exclusion, 77 languages and variants, currency by GeoIP.
+- Offer Studio (`/admin/offer-studio`) picks the designs, offer texts and images,
+  with a live preview. Bundled texts and amounts are samples:
+  replace them before showing popups to live traffic.
+
+### Offers and postbacks
+
+- Link and postback templates for Affiliate Control, Keitaro, Affilka/SOFTSWISS
+  and other networks; separate registration, first deposit, deposit, CPA,
+  revshare and chargeback events with duplicate protection.
+- Incoming postback journal at `/admin/conversions/postbacks`, kept 30 days.
+  **It records every request after the update, including tokens in headers and
+  query strings.** They are hidden on screen until revealed.
+- Postbacks with a valid token but no usable click ID are kept and answered
+  with HTTP 202, with an optional Telegram alert.
+
+### Fixed
+
+- An explicit Russian language choice is respected; page scrolling is locked
+  while a popup is open.
+
+### Runtime
+
+- PHP 8.5.13, FrankenPHP 1.14.0, PostgreSQL 18.7, Bun 1.4.5, Slim 4.16.0,
+  Symfony 8.2, rrweb 2.2.2.
+
+### Upgrading
+
+Back up the database, rebuild the images and run migrations (five new ones).
+If you maintain your own Caddy configuration, route `/p.js` through PHP and serve
+`/plugins.js` as in the bundled files. Sites with a CSP must allow the TDS origin
+in `script-src`, `frame-src` and `connect-src`, plus inline styles.
+
 ## [0.8.1] — 2026-10-23
 
 - Update the runtime to PHP 8.5.12 (security release) and FrankenPHP 1.13.2.

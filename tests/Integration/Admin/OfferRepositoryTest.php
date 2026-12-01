@@ -135,3 +135,13 @@ test('campaign deletion does NOT cascade to global offers', function (): void {
     $this->db->execute('DELETE FROM core.campaigns WHERE id = :id', ['id' => $this->campaign->id]);
     expect($this->repo->findById($o->id))->not->toBeNull();
 });
+
+test('tracking profile and sub parameter mappings survive creation and updates', function (): void {
+    $tracking = ['profile' => 'affiliate_control', 'params' => ['extid' => 'click_id', 's1' => 'lander_host', 's2' => 'lander_button']];
+    $offer = $this->repo->create(['name' => 'Tracked', 'url' => 'https://example.com', 'tracking' => $tracking]);
+    expect($this->repo->findById($offer->id)->tracking)->toEqual($tracking);
+    $updated = $this->repo->update($offer->id, ['name' => 'Renamed', 'url' => 'https://example.com']);
+    expect($updated->tracking)->toEqual($tracking);
+    $updated = $this->repo->update($offer->id, ['name' => 'Manual', 'url' => 'https://example.com', 'tracking' => ['profile' => 'manual', 'params' => []]]);
+    expect($updated->tracking['profile'])->toBe('manual');
+});

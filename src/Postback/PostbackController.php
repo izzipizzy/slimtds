@@ -45,6 +45,8 @@ final class PostbackController
         }
         $params = $query + $body;
 
+        $log = $request->getAttribute('postback_log');
+        if (!$log instanceof \App\Shared\Postback\RequestContext) $log = null;
         $sourceIp = RealIp::from($request);
         $rawQuery = $request->getUri()->getQuery();
         if ($rawQuery === '' && $body !== []) {
@@ -56,6 +58,32 @@ final class PostbackController
         $payoutRaw  = isset($params['payout']) ? $params['payout'] : '0';
         $status     = isset($params['status']) ? trim((string)$params['status']) : 'approved';
         $externalId = isset($params['external_id']) ? trim((string)$params['external_id']) : null;
+
+        $event = trim((string)($params['event'] ?? 'conversion'));
+        $requestId = trim((string)($params['request_id'] ?? ''));
+        if ($log !== null) {
+            $log->clickId = $subid !== '' ? $subid : null;
+            $log->event = $event;
+            $log->requestId = $requestId !== '' ? $requestId : null;
+        }
+        $playerId = trim((string)($params['player_id'] ?? ''));
+        $amount = $params['amount'] ?? null;
+        $amountCurrency = strtoupper(trim((string)($params['amount_currency'] ?? 'USD')));
+        if (!in_array($event, \App\Shared\Tracking\PostbackTemplates::EVENTS, true)
+            || strlen($requestId) > 160 || strlen($playerId) > 160
+            || str_contains($requestId . $playerId, '{') || str_contains($requestId . $playerId, '}')
+            || !preg_match('/^[A-Z]{3}$/', $amountCurrency)
+            || ($amount !== null && (!is_numeric($amount) || !is_finite((float)$amount) || (float)$amount < 0 || (float)$amount >= 1e14))
+            || (in_array($event, ['deposit', 'cpa', 'revshare', 'chargeback'], true) && $requestId === '')
+            || ($event !== 'conversion' && (!is_numeric($payoutRaw) || !is_finite((float)$payoutRaw) || abs((float)$payoutRaw) >= 1e8))
+            || ($event !== 'conversion' && !in_array($status, self::VALID_STATUSES, true))) {
+            return $this->json($response, ['ok' => false, 'error' => 'invalid event, request_id or amount'], 400);
+        }
+        // Legacy URLs keep one mutable conversion. Explicit events/transactions
+        // have independent keys; a retry updates that event instead of adding one.
+        $eventKey = $event === 'conversion' && $requestId === '' ? '' : $event . ':' . hash('sha256', $requestId);
+        if (in_array($event, ['registration', 'first_deposit', 'deposit'], true)) $payoutRaw = '0';
+        if ($event === 'chargeback') $payoutRaw = (string)-abs((float)$payoutRaw);
 
         // Token is mandatory; subid is required only for offer-tokens.
         // Campaign-tokens accept subid-less pings as anonymous campaign
@@ -101,6 +129,12 @@ final class PostbackController
                 $tokenScope = 'campaign';
             }
         }
+        if ($log !== null) {
+            $log->offerId = $offer?->id;
+            $log->campaignId = $campaignFromToken?->id;
+        }
+        $resolvedOfferId = $offer?->id;
+        $resolvedCampaignId = $campaignFromToken?->id;
         if ($tokenScope === null) {
             return $this->json($response, ['ok' => false, 'error' => 'unknown token'], 404);
         }
@@ -109,13 +143,18 @@ final class PostbackController
         // conversion row tied only to the campaign, no specific click/offer.
         // Lets operators count partner events even when the network's test
         // mode or pipeline doesn't propagate sub_id1.
+        if ($eventKey !== '' && $subid === '') {
+            return $this->unattributed($response, $log, $resolvedOfferId, $resolvedCampaignId, $event, $requestId, $playerId, $externalId, $status, $payout, $amount, $amountCurrency, $sourceIp, $rawQuery, 'missing click ID');
+        }
+
         if ($tokenScope === 'campaign' && $subid === '') {
-            $this->db->execute(
+            $pingId = $this->db->fetchScalar(
                 <<<'SQL'
                     INSERT INTO core.conversions
                         (click_id, campaign_id, offer_id, payout, status, external_id, currency, source_ip, raw_query)
                     VALUES
                         (NULL, :campaign_id, NULL, :payout, :status, :external_id, 'USD', :source_ip, :raw_query)
+                    RETURNING id
                 SQL,
                 [
                     'campaign_id' => $campaignFromToken->id,
@@ -126,6 +165,7 @@ final class PostbackController
                     'raw_query'   => $rawQuery !== '' ? $rawQuery : null,
                 ],
             );
+            if ($log !== null) $log->conversionId = (string)$pingId;
             if ($this->tg->isConfigured() && $this->settings->getBool('notif_conv_ping_enabled', true)) {
                 $appUrl = rtrim((string)($_ENV['APP_URL'] ?? 'https://slimtds.local'), '/');
                 $this->tg->send($this->notifications->render(
@@ -148,7 +188,13 @@ final class PostbackController
         // From here on subid must be present (offer-token or campaign-token
         // with explicit click attribution).
         if ($subid === '') {
-            return $this->json($response, ['ok' => false, 'error' => 'missing subid'], 400);
+            return $this->unattributed($response, $log, $resolvedOfferId, $resolvedCampaignId, $event, $requestId, $playerId, $externalId, $status, $payout, $amount, $amountCurrency, $sourceIp, $rawQuery, 'missing click ID');
+        }
+
+        // Never pass an unresolved partner macro or malformed ID to PostgreSQL's
+        // uuid input parser: those are invalid requests, not server failures.
+        if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $subid)) {
+            return $this->unattributed($response, $log, $resolvedOfferId, $resolvedCampaignId, $event, $requestId, $playerId, $externalId, $status, $payout, $amount, $amountCurrency, $sourceIp, $rawQuery, 'invalid click ID');
         }
 
         // Lookup click by subid (need offer_id when token came from a campaign).
@@ -160,7 +206,7 @@ final class PostbackController
             ['id' => $subid],
         );
         if ($clickRow === null) {
-            return $this->json($response, ['ok' => false, 'error' => 'click not found'], 404);
+            return $this->unattributed($response, $log, $resolvedOfferId, $resolvedCampaignId, $event, $requestId, $playerId, $externalId, $status, $payout, $amount, $amountCurrency, $sourceIp, $rawQuery, 'click not found');
         }
 
         $campaignId = (string)$clickRow['campaign_id'];
@@ -191,31 +237,47 @@ final class PostbackController
         }
 
         // Check whether a conversion already exists for this click_id
-        $existing = (int)$this->db->fetchScalar(
-            'SELECT count(*) FROM core.conversions WHERE click_id = :cid',
-            ['cid' => $subid],
+        if ($log !== null) { $log->campaignId = $campaignId; $log->offerId = $offer->id; }
+        $existing = $this->db->fetchScalar(
+            'SELECT id FROM core.conversions WHERE click_id = :cid AND event_key = :event_key',
+            ['cid' => $subid, 'event_key' => $eventKey],
         );
-        $updated = $existing > 0;
+        $updated = is_string($existing) && $existing !== '';
 
         // UPSERT conversion — RETURNING id so we can enqueue outbound postbacks
         $convRow = $this->db->fetchOne(
             <<<'SQL'
                 INSERT INTO core.conversions
-                    (click_id, campaign_id, offer_id, payout, status, external_id, currency, source_ip, raw_query)
+                    (click_id, campaign_id, offer_id, payout, status, external_id, currency, source_ip, raw_query, event_type, event_key, request_id, player_id, amount, amount_currency)
                 VALUES
-                    (:click_id, :campaign_id, :offer_id, :payout, :status, :external_id, 'USD', :source_ip, :raw_query)
-                ON CONFLICT (click_id)
+                    (:click_id, :campaign_id, :offer_id, :payout, :status, :external_id, 'USD', :source_ip, :raw_query, :event_type, :event_key, :request_id, :player_id, :amount, :amount_currency)
+                ON CONFLICT (click_id, event_key)
                 DO UPDATE SET
                     payout      = EXCLUDED.payout,
                     status      = EXCLUDED.status,
                     external_id = EXCLUDED.external_id,
+                    request_id  = EXCLUDED.request_id,
+                    player_id   = EXCLUDED.player_id,
+                    amount      = EXCLUDED.amount,
+                    amount_currency = EXCLUDED.amount_currency,
                     source_ip   = EXCLUDED.source_ip,
                     raw_query   = EXCLUDED.raw_query,
                     updated_at  = now()
+                WHERE (core.conversions.payout, core.conversions.status, core.conversions.external_id,
+                       core.conversions.player_id, core.conversions.amount, core.conversions.amount_currency)
+                   IS DISTINCT FROM (EXCLUDED.payout, EXCLUDED.status, EXCLUDED.external_id,
+                       EXCLUDED.player_id, EXCLUDED.amount, EXCLUDED.amount_currency)
+                   OR EXCLUDED.event_key = ''
                 RETURNING id
             SQL,
             [
                 'click_id'    => $subid,
+                'event_type' => $event,
+                'event_key' => $eventKey,
+                'request_id' => $requestId !== '' ? $requestId : null,
+                'player_id' => $playerId !== '' ? $playerId : null,
+                'amount' => $amount !== null ? (string)$amount : null,
+                'amount_currency' => $amountCurrency,
                 'campaign_id' => $campaignId,
                 'offer_id'    => $offer->id,
                 'payout'      => $payout,
@@ -226,6 +288,11 @@ final class PostbackController
             ],
         );
         $conversionId = $convRow !== null ? (string)$convRow['id'] : null;
+
+        if ($log !== null) {
+            $log->conversionId = $conversionId ?? ($updated ? $existing : null);
+            $log->outcome = $convRow === null ? 'duplicate' : ($updated ? 'updated' : 'accepted');
+        }
 
         // Enqueue outgoing S2S postbacks (no-ops if offer has no postback_urls)
         if ($conversionId !== null) {
@@ -299,6 +366,34 @@ final class PostbackController
         }
 
         return $this->json($response, ['ok' => true, 'updated' => $updated]);
+    }
+
+    private function unattributed(Response $response, ?\App\Shared\Postback\RequestContext $log, ?string $offerId, ?string $campaignId, string $event, string $requestId, string $playerId, ?string $externalId, string $status, string $payout, mixed $amount, string $amountCurrency, string $sourceIp, string $rawQuery, string $reason): Response
+    {
+        // Only validated tokens reach here. Identity-free deliveries stay separate;
+        // identical payloads alone cannot establish that two events are duplicates.
+        $identity = $requestId !== '' ? 'request:' . $requestId : (in_array($event, ['registration', 'first_deposit'], true) && $playerId !== '' ? 'player:' . $playerId : null);
+        $key = $identity !== null ? hash('sha256', ($offerId ?? $campaignId ?? '') . ':' . $event . ':' . $identity) : null;
+        $row = $this->db->fetchOne(
+            "INSERT INTO core.conversions (click_id, campaign_id, offer_id, event_type, event_key, request_id, player_id, external_id, status, payout, amount, amount_currency, source_ip, raw_query, attribution_reason, unattributed_key)
+             VALUES (NULL, :campaign, :offer, :event, '', :request, :player, :external, :status, :payout, :amount, :currency, :ip, :raw, :reason, :key)
+             ON CONFLICT (unattributed_key) WHERE unattributed_key IS NOT NULL DO UPDATE SET
+                status = EXCLUDED.status, payout = EXCLUDED.payout, amount = EXCLUDED.amount,
+                amount_currency = EXCLUDED.amount_currency, raw_query = EXCLUDED.raw_query, updated_at = now()
+             WHERE (core.conversions.status, core.conversions.payout, core.conversions.amount, core.conversions.amount_currency)
+                IS DISTINCT FROM (EXCLUDED.status, EXCLUDED.payout, EXCLUDED.amount, EXCLUDED.amount_currency)
+             RETURNING id",
+            ['campaign' => $campaignId, 'offer' => $offerId, 'event' => $event, 'request' => $requestId ?: null, 'player' => $playerId ?: null, 'external' => $externalId ?: null, 'status' => $status, 'payout' => $payout, 'amount' => $amount !== null ? (string)$amount : null, 'currency' => $amountCurrency, 'ip' => $sourceIp !== '' && $sourceIp !== '0.0.0.0' ? $sourceIp : null, 'raw' => $rawQuery ?: null, 'reason' => $reason, 'key' => $key],
+        );
+        $id = $row !== null ? (string)$row['id'] : (string)$this->db->fetchScalar('SELECT id FROM core.conversions WHERE unattributed_key = :key', ['key' => $key]);
+        if ($log !== null) { $log->conversionId = $id; $log->outcome = $row !== null ? 'unattributed' : 'duplicate'; }
+        if ($row !== null && $this->tg->isConfigured() && $this->settings->getBool('notif_conv_unattributed_enabled', true)) {
+            $offer = $offerId !== null ? $this->offers->findById($offerId) : null;
+            $campaign = $campaignId !== null ? $this->campaigns->findById($campaignId) : null;
+            $link = rtrim((string)($_ENV['APP_URL'] ?? 'https://slimtds.local'), '/') . '/admin/conversions/postbacks' . ($log?->requestLogId !== null ? '/' . $log->requestLogId : '?conversion_id=' . rawurlencode($id));
+            $this->tg->send($this->notifications->render(NotificationRegistry::CONV_UNATTRIBUTED, $this->settings->get('notif_conv_unattributed_template', ''), ['offer_name' => $offer->name ?? $campaign->name ?? 'unknown', 'event' => $event, 'status' => $status, 'payout' => $payout, 'reason' => $reason, 'request_id' => $requestId ?: 'unknown', 'player_id' => $playerId ?: 'unknown', 'log_url' => $link]));
+        }
+        return $this->json($response, ['ok' => true, 'attributed' => false, 'duplicate' => $row === null, 'warning' => $reason], 202);
     }
 
     /** ISO-2 country → 🇦🇷-style regional-indicator flag (or '' on bad input). */

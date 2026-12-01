@@ -22,7 +22,7 @@ final class LocaleMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $lang = self::DEFAULT;
+        $lang = null;
 
         if (isset($_SESSION['admin_id']) && is_int($_SESSION['admin_id'])) {
             $admin = $this->admins->findById($_SESSION['admin_id']);
@@ -36,11 +36,11 @@ final class LocaleMiddleware implements MiddlewareInterface
             $lang = (string)$cookies['ui_lang'];
         }
 
-        if ($lang === self::DEFAULT) {
+        // Russian is also an explicit choice. Only consult browser preferences
+        // when neither the account nor the language cookie selected a locale.
+        if ($lang === null) {
             $accept = $request->getHeaderLine('Accept-Language');
-            if ($accept !== '' && str_starts_with(strtolower($accept), 'en')) {
-                $lang = 'en';
-            }
+            $lang = $accept !== '' && str_starts_with(strtolower($accept), 'en') ? 'en' : self::DEFAULT;
         }
 
         $this->i18n->setLocale($lang);

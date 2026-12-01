@@ -124,6 +124,10 @@ return static function (): \DI\Container {
             ),
         \App\Postback\PostbackOutbox::class => \DI\autowire(),
         \App\Postback\PostbackController::class => \DI\autowire(),
+        \App\Postback\RequestLogMiddleware::class => \DI\autowire(),
+        \App\Shared\Postback\RequestLog::class => \DI\autowire(),
+        \App\Admin\Repository\PostbackRequestRepository::class => \DI\autowire(),
+        \App\Admin\Controller\PostbackLogController::class => \DI\autowire(),
 
         // MCP (read-only traffic analysis)
         \App\Mcp\ApiKeyService::class => \DI\autowire(),

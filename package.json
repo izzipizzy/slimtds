@@ -4,17 +4,24 @@
     "type": "module",
     "scripts": {
         "build": "bun scripts/build.ts",
-        "watch": "bun --watch scripts/build.ts"
+        "watch": "bun --watch scripts/build.ts",
+        "preview:plugins": "node scripts/preview-plugins.mjs",
+        "test:plugins": "node tests/Frontend/plugin-loader.test.mjs && node tests/Frontend/popup-i18n.test.mjs",
+        "preview:offers": "node scripts/preview-offer-studio.mjs",
+        "test:offers": "node tests/Frontend/offer-studio.test.mjs",
+        "test:popup-failures": "node tests/Frontend/popup-failure-isolation.test.mjs",
+        "test:popup-language": "node tests/Frontend/popup-language-runtime.test.mjs",
+        "test:rotation": "node tests/Frontend/site-destination.test.mjs && node tests/Frontend/fixed-popups.test.mjs && node tests/Frontend/popup-behavior.test.mjs"
     },
     "devDependencies": {
-        "@fingerprintjs/fingerprintjs": "5.2.0",
-        "@tailwindcss/cli": "4.3.3",
+        "@fingerprintjs/fingerprintjs": "5.3.0",
+        "@tailwindcss/cli": "4.3.5",
         "alpinejs": "3.17.5",
         "echarts": "6.1.0",
-        "playwright": "1.63.0",
-        "tailwindcss": "4.3.3"
+        "playwright": "1.65.1",
+        "tailwindcss": "4.3.5"
     },
     "dependencies": {
-        "rrweb": "2.1.7"
+        "rrweb": "2.2.2"
     }
 }

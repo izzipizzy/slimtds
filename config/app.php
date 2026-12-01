@@ -17,6 +17,8 @@ return static function (): App {
         logErrorDetails: true,
     );
 
+    $app->add(\App\Postback\RequestLogMiddleware::class);
+
     (require __DIR__ . '/routes.php')($app);
 
     return $app;

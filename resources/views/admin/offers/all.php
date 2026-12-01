@@ -1,8 +1,6 @@
 <?php
 /** @var list<array{offer:\App\Admin\Repository\Offer, flow_refs:int}> $items */
 /** @var int $total */
-/** @var int $pages */
-/** @var int $page */
 /** @var string $q */
 ?>
 <?php
@@ -14,14 +12,17 @@ $ctaIcon = '<path d="M12 5v14M5 12h14"/>';
 require __DIR__ . '/../../_partials/page-header.php';
 ?>
 
-<form method="get" style="margin-bottom:16px">
+<?php $quickNames = []; foreach ($items as $row) $quickNames[$row['offer']->id] = $row['offer']->name; ?>
+<div x-data="offersQuickFilter(<?= e(json_encode(['q' => $q, 'names' => $quickNames], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR)) ?>)" data-offers-list>
+<div style="margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
     <span class="search-input">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
-        <input type="text" name="q" value="<?= e($q) ?>"
-               placeholder="<?= e(t('campaigns.search')) ?>"
-               class="input-sm" style="width:300px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
+        <input type="search" name="q" x-model="q" @keydown.enter.prevent :aria-label="<?= e(json_encode(t('offers.integration.quick_search'))) ?>"
+               placeholder="<?= e(t('offers.integration.quick_search')) ?>" class="input-sm" style="width:min(300px,70vw)">
     </span>
-</form>
+    <span class="meta-mono" aria-live="polite"><span x-text="matchedCount"></span> / <?= $total ?></span>
+</div>
+<p x-show="matchedCount === 0 && q.trim()" x-cloak class="form-help"><?= e(t('campaigns.no_results')) ?></p>
 
 <?php if (empty($items)): ?>
     <?php
@@ -49,7 +50,7 @@ require __DIR__ . '/../../_partials/page-header.php';
                 </thead>
                 <tbody>
                     <?php foreach ($items as $row): $o = $row['offer']; ?>
-                        <tr>
+                        <tr data-offer-row x-show="visible('<?= e($o->id) ?>')">
                             <td class="tbl-primary">
                                 <a href="<?= e(url('/admin/offers/' . $o->id . '/edit')) ?>"
                                    style="color:var(--color-text);text-decoration:none;font-weight:500;border-bottom:1px dashed transparent"
@@ -80,9 +81,7 @@ require __DIR__ . '/../../_partials/page-header.php';
         </div>
     </div>
 
-    <?php
-    $baseUrl = '/admin/offers';
-    $extraQuery = ['q' => $q !== '' ? $q : null];
-    require __DIR__ . '/../../_partials/pagination.php';
-    ?>
+
 <?php endif; ?>
+
+</div>

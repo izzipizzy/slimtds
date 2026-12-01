@@ -7,8 +7,9 @@ $action   = $offer === null
     ? url('/admin/offers')
     : url('/admin/offers/' . $offer->id);
 $titleKey = $offer === null ? 'offers.create' : 'offers.edit';
+require __DIR__ . '/_integration_data.php';
 ?>
-<div style="max-width:560px">
+<div class="offer-integration-form" x-data="offerIntegration(<?= e(json_encode($integrationOptions, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR)) ?>)">
     <nav style="font-size:0.8rem;color:var(--color-stone-400);font-family:var(--font-sans);margin-bottom:20px">
         <a href="<?= e(url('/admin/offers')) ?>" style="color:var(--color-stone-400);text-decoration:none"><?= e(t('offers.title')) ?></a>
         <span style="margin:0 6px;color:var(--color-terra-400)">/</span>
@@ -35,7 +36,7 @@ $titleKey = $offer === null ? 'offers.create' : 'offers.edit';
 
                 <div>
                     <label class="label-uppercase" for="url"><?= e(t('offers.url')) ?></label>
-                    <textarea id="url" name="url" class="input" required rows="1"
+                    <textarea id="url" name="url" class="input" required rows="2" x-model="baseUrl"
                               x-data
                               x-init="const grow = () => { $el.style.height = 'auto'; $el.style.height = $el.scrollHeight + 'px' }; grow(); $el.addEventListener('input', grow)"
                               style="font-family:var(--font-mono);font-size:0.8rem;resize:none;overflow:hidden;min-height:44px;word-break:break-all"><?= e(old('url', $offer?->url ?? '')) ?></textarea>
@@ -46,6 +47,9 @@ $titleKey = $offer === null ? 'offers.create' : 'offers.edit';
                 </div>
             </div>
         </div>
+
+        <?php require __DIR__ . '/_integration.php'; ?>
+        <?php require __DIR__ . '/_postback_examples.php'; ?>
 
         <!-- Section: payout -->
         <div class="form-section">

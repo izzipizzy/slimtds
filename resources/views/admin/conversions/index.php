@@ -11,7 +11,7 @@
 ?>
 <?php
 // One-click filter URLs preserving currently active filters
-$cvFilterFields = ['campaign_id', 'status', 'since', 'from', 'to', 'range'];
+$cvFilterFields = ['campaign_id', 'status', 'event', 'since', 'from', 'to', 'range'];
 $filterUrl = function (array $overrides) use ($filters, $cvFilterFields): string {
     $q = [];
     foreach ($cvFilterFields as $k) {
@@ -30,6 +30,8 @@ $title = t('conversions.title');
 $count = (int)$total;
 require __DIR__ . '/../../_partials/page-header.php';
 ?>
+
+<?php require __DIR__ . '/_tabs.php'; ?>
 
 <!-- Status breakdown — clickable cards -->
 <div class="kpi-grid-4" style="margin-bottom:18px">
@@ -61,6 +63,15 @@ require __DIR__ . '/../../_partials/page-header.php';
             <?php endforeach; ?>
         </select>
     </div>
+    <div class="filter-field">
+        <label class="filter-label"><?= e(t('offers.integration.event_filter')) ?></label>
+        <select name="event" class="input-sm">
+            <option value=""><?= e(t('offers.integration.all_events')) ?></option>
+            <?php foreach (\App\Shared\Tracking\PostbackTemplates::EVENTS as $event): ?>
+            <option value="<?= $event ?>" <?= ($filters['event'] ?? '') === $event ? 'selected' : '' ?>><?= e(t('offers.integration.events.' . $event)) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
     <?php
     $rangeDefault = '30d';
     $rangeUrl = static fn (string $preset): string => $filterUrl(['range' => $preset, 'from' => null, 'to' => null, 'since' => null]);
@@ -88,11 +99,14 @@ require __DIR__ . '/../../_partials/page-header.php';
                         <th><?= e(t('conversions.col.time')) ?></th>
                         <th><?= e(t('conversions.col.campaign')) ?></th>
                         <th><?= e(t('conversions.col.offer')) ?></th>
+                        <th><?= e(t('offers.integration.event_filter')) ?></th>
+                        <th><?= e(t('offers.integration.amount')) ?></th>
                         <th><?= e(t('conversions.col.click')) ?></th>
                         <th style="text-align:right"><?= e(t('conversions.col.payout')) ?></th>
                         <th><?= e(t('conversions.col.status')) ?></th>
                         <th><?= e(t('conversions.col.source_ip')) ?></th>
                         <th><?= e(t('conversions.col.external')) ?></th>
+                        <th><?= e(t('postback_logs.title')) ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -101,18 +115,27 @@ require __DIR__ . '/../../_partials/page-header.php';
                             <td class="meta-mono" style="white-space:nowrap"><?= e(substr((string)$r['created_at'], 0, 19)) ?></td>
                             <td style="font-family:var(--font-mono);font-size:0.82rem"><?= e((string)($r['campaign_slug'] ?? '?')) ?></td>
                             <td><?= e((string)($r['offer_name'] ?? '—')) ?></td>
+                            <td><?= e(t('offers.integration.events.' . ($r['event_type'] ?? 'conversion'))) ?><div class="meta-mono"><?= e((string)($r['request_id'] ?? '')) ?></div></td>
+                            <td class="meta-mono"><?= $r['amount'] !== null ? e((string)$r['amount'] . ' ' . (string)$r['amount_currency']) : '—' ?></td>
                             <td>
+                                <?php if (!empty($r['attribution_reason'])): ?>
+                                <span class="badge badge-warn"><?= e(t('postback_logs.outcomes.unattributed')) ?></span>
+                                <div class="meta-mono"><?= e((string)$r['attribution_reason']) ?></div>
+                                <?php if (empty($r['unattributed_key'])): ?><div class="meta-mono"><?= e(t('postback_logs.identity_missing')) ?></div><?php endif; ?>
+                                <?php else: ?>
                                 <a href="<?= e(url('/admin/clicks?click_id=' . urlencode((string)$r['click_id']))) ?>"
                                    class="meta-mono" style="text-decoration:none;color:var(--color-faint);border-bottom:1px dashed var(--color-faintest)"
                                    title="<?= e((string)$r['click_id']) ?>"><?= e(substr((string)$r['click_id'], 0, 8)) ?>…</a>
+                                <?php endif; ?>
                             </td>
                             <td style="text-align:right;font-variant-numeric:tabular-nums"><?= e((string)$r['payout']) ?> <span style="color:var(--color-faint);font-size:0.7rem"><?= e((string)$r['currency']) ?></span></td>
                             <td>
                                 <?php $st = (string)$r['status']; ?>
                                 <span class="badge <?= match ($st) { 'approved' => 'badge-success', 'pending' => 'badge-warn', 'hold' => 'badge-info', 'rejected' => 'badge-danger', default => 'badge-neutral' } ?>"><?= e($st) ?></span>
                             </td>
-                            <td class="meta-mono" style="white-space:nowrap"<?php if (!empty($r['raw_query'])): ?> title="<?= e((string)$r['raw_query']) ?>"<?php endif; ?>><?= e((string)($r['source_ip'] ?? '')) ?: '—' ?></td>
+                            <td class="meta-mono" style="white-space:nowrap"<?php if (!empty($r['raw_query'])): ?> title="<?= e(\App\Shared\Postback\Display::query((string)$r['raw_query'])) ?>"<?php endif; ?>><?= e((string)($r['source_ip'] ?? '')) ?: '—' ?></td>
                             <td class="meta-mono"><?= e((string)($r['external_id'] ?? '')) ?></td>
+                            <td><a href="<?= e(url('/admin/conversions/postbacks?conversion_id=' . $r['id'])) ?>"><?= e(t('postback_logs.open')) ?></a></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -125,6 +148,7 @@ require __DIR__ . '/../../_partials/page-header.php';
     $extraQuery = array_filter([
         'campaign_id' => $filters['campaign_id'] ?? null,
         'status'      => $filters['status']      ?? null,
+        'event' => $filters['event'] ?? null,
         'since'       => $filters['since']       ?? null,
         'from'        => $filters['from']        ?? null,
         'to'          => $filters['to']          ?? null,

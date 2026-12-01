@@ -26,6 +26,13 @@ vendor
 
 # Local agent state and generated analysis are not runtime assets.
 .claude
+.beads
+.beads.gate.lock
 graphify-out
 .phpunit.cache
 tests/Browser/Screenshots
+
+# Isolated local stacks and production-backup analysis must never enter images.
+var/local-tds
+var/traffic-backup
+var/research
