@@ -9,6 +9,36 @@ public parent. A prepared target may carry a `## [x.y.z]` heading when explicitl
 marked as unpublished; all predecessor headings must name published releases.
 Versions before the public repository remain under the plain heading at the bottom.
 
+## [0.10.0] — 2026-12-11
+
+### MCP write keys
+
+- The MCP server can now change data through separate `stdw_` write keys.
+  Each key calls only the tools ticked for it; the existing `stds_` key stays
+  read-only and cannot see or call a write tool.
+- New write tools: `create_campaign`, `create_offer`, `update_offer` and
+  `update_flow_offers`. They validate with the same forms as the admin UI,
+  take only `http(s)` URLs, and cannot select the curl proxy schema or change
+  the URL of an offer a curl-proxy flow rotates.
+- Every write is logged in `core.mcp_write_log` in the same transaction as the
+  change. Keys are created, scoped and revoked under **Settings → MCP**, with
+  the latest changes listed below them.
+- New read tool `list_offers`; `get_campaign` now returns flow, schema and
+  offer ids. See `docs/MCP.md`.
+
+### Other
+
+- The campaign form states the custom slug rule (3–16 letters and digits, no hyphens).
+
+### Runtime
+
+- Patch and minor dependency updates: Slim 4.16.1, slim/psr7 1.8.2,
+  Symfony 8.2.1, Pest 5.4.0, PHPStan 2.4.0, rrweb 2.4.0, Alpine.js 3.17.6.
+
+### Upgrading
+
+Back up the database, rebuild the images and run migrations (one new one).
+
 ## [0.9.0] — 2026-12-01
 
 ### Popups and Offer Studio

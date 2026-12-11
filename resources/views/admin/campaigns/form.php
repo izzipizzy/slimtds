@@ -86,8 +86,9 @@ $renderSettings = function () use ($campaign, $action, $errors, $csrf_token, $ti
                 <label class="label-uppercase" for="slug"><?= e(t('campaigns.slug')) ?></label>
                 <input id="slug" name="slug" class="input input-mono"
                        value="<?= e(old('slug', $campaign?->slug ?? '')) ?>"
-                       placeholder="<?= e(t('campaigns.slug_hint')) ?>">
-                <p class="form-help"><?= e(t('campaigns.slug_hint')) ?></p>
+                       pattern="[a-zA-Z0-9]{3,16}" title="<?= e(t('campaigns.slug_rule')) ?>"
+                       placeholder="<?= e(t('campaigns.slug_placeholder')) ?>">
+                <p class="form-help"><?= e(t('campaigns.slug_hint')) ?> <?= e(t('campaigns.slug_rule')) ?></p>
                 <?php if (isset($errors['slug'])): ?><p class="form-error"><?= e(t($errors['slug'])) ?></p><?php endif; ?>
             </div>
             <div class="form-row">

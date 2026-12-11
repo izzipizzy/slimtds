@@ -53,14 +53,16 @@ final class GetCampaignTool implements ToolInterface
                     $offer = $this->offers->findById($oid);
                     $names[$oid] = $offer === null ? '(deleted offer)' : $offer->name;
                 }
-                $targets[] = ['offer' => $names[$oid], 'weight' => (int)$t['weight']];
+                $targets[] = ['offer_id' => $oid, 'offer' => $names[$oid], 'weight' => (int)$t['weight']];
             }
             $flows[] = [
+                'id'        => $fl->id,
                 'name'      => $fl->name,
                 'position'  => $fl->position,
                 'is_active' => $fl->isActive,
                 'weight'    => $fl->weight,
                 'filters'   => $fl->filters,
+                'schema_id' => $fl->schemaId,
                 'offers'    => $targets,
             ];
         }

@@ -38,7 +38,7 @@ final class CampaignForm
             // inserted directly) doesn't become uneditable.
             $currentSlug = $updatingId !== null ? $this->repo->findById($updatingId)?->slug : null;
             if (!$this->idGen->validateCustom($slug, $currentSlug)) {
-                $errors['slug'] = 'validation.pattern';
+                $errors['slug'] = 'campaigns.slug_invalid';
             } elseif ($this->repo->slugExists($slug, $updatingId)) {
                 $errors['slug'] = 'campaigns.slug_taken';
             }

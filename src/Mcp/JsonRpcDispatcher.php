@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp;
 
 use App\Mcp\Tool\ToolError;
+use App\Mcp\Tool\WriteToolInterface;
 
 /**
  * Stateless JSON-RPC 2.0 for the MCP Streamable HTTP transport. Nothing is
@@ -16,19 +17,30 @@ final class JsonRpcDispatcher
     public const DEFAULT_VERSION = '2025-06-18';
 
     private readonly \Closure $guard;
+    private readonly \Closure $writeGuard;
 
+    /**
+     * @param \Closure|null $guard      wraps every read tool call: fn(callable $call): mixed
+     * @param \Closure|null $writeGuard wraps every write tool call: fn(callable $call, string $tool, array $args, McpAccess $access): mixed
+     */
     public function __construct(
         private readonly ToolRegistry $tools,
         private readonly PromptRegistry $prompts,
         private readonly string $serverVersion,
         ?\Closure $guard = null,
+        ?\Closure $writeGuard = null,
     ) {
         $this->guard = $guard ?? static fn (callable $fn): mixed => $fn();
+        $this->writeGuard = $writeGuard ?? static fn (callable $fn): mixed => $fn();
     }
 
-    /** @return array<mixed>|null null = only notifications came in; answer 202 without a body */
-    public function handle(string $raw): ?array
+    /**
+     * @param McpAccess|null $access the key behind this request; null = the read key
+     * @return array<mixed>|null null = only notifications came in; answer 202 without a body
+     */
+    public function handle(string $raw, ?McpAccess $access = null): ?array
     {
+        $access ??= McpAccess::readKey();
         try {
             $msg = json_decode($raw, true, 64, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
@@ -38,11 +50,11 @@ final class JsonRpcDispatcher
             return self::error(null, -32600, 'Invalid Request');
         }
         if (!array_is_list($msg)) {
-            return $this->one($msg);
+            return $this->one($msg, $access);
         }
         $out = [];
         foreach ($msg as $m) {
-            $r = is_array($m) ? $this->one($m) : self::error(null, -32600, 'Invalid Request');
+            $r = is_array($m) ? $this->one($m, $access) : self::error(null, -32600, 'Invalid Request');
             if ($r !== null) {
                 $out[] = $r;
             }
@@ -54,7 +66,7 @@ final class JsonRpcDispatcher
      * @param array<mixed> $m
      * @return array<string,mixed>|null
      */
-    private function one(array $m): ?array
+    private function one(array $m, McpAccess $access): ?array
     {
         $id = $m['id'] ?? null;
         if (($m['jsonrpc'] ?? null) !== '2.0' || !is_string($m['method'] ?? null)) {
@@ -68,8 +80,8 @@ final class JsonRpcDispatcher
         return match ($m['method']) {
             'initialize'   => self::result($id, $this->initialize($params)),
             'ping'         => self::result($id, new \stdClass()),
-            'tools/list'   => self::result($id, ['tools' => $this->tools->describe()]),
-            'tools/call'   => $this->callTool($id, $params),
+            'tools/list'   => self::result($id, ['tools' => $this->tools->describe($access)]),
+            'tools/call'   => $this->callTool($id, $params, $access),
             'prompts/list' => self::result($id, ['prompts' => $this->prompts->describe()]),
             'prompts/get'  => $this->getPrompt($id, $params),
             default        => self::error($id, -32601, 'Method not found'),
@@ -95,15 +107,20 @@ final class JsonRpcDispatcher
      * @param array<mixed> $params
      * @return array<string,mixed>
      */
-    private function callTool(mixed $id, array $params): array
+    private function callTool(mixed $id, array $params, McpAccess $access): array
     {
         $tool = is_string($params['name'] ?? null) ? $this->tools->get($params['name']) : null;
-        if ($tool === null) {
+        // A tool this key may not call does not exist for it: same answer as
+        // a misspelt name, so a read key cannot even confirm which write
+        // tools the instance has.
+        if ($tool === null || !$access->allows($tool)) {
             return self::error($id, -32602, 'Unknown tool');
         }
         $args = is_array($params['arguments'] ?? null) ? $params['arguments'] : [];
         try {
-            $data = ($this->guard)(static fn (): array => $tool->call($args));
+            $data = $tool instanceof WriteToolInterface
+                ? ($this->writeGuard)(static fn (): array => $tool->call($args), $tool->name(), $args, $access)
+                : ($this->guard)(static fn (): array => $tool->call($args));
             // Encoding failure (NAN/INF, invalid UTF-8) is as much a tool
             // failure as an exception from call() itself, so it belongs in
             // this same try: the model gets isError:true, not a 500.
@@ -112,7 +129,9 @@ final class JsonRpcDispatcher
             return self::result($id, self::toolText($e->getMessage(), true));
         } catch (\Throwable $e) {
             error_log('mcp tool ' . $tool->name() . ': ' . $e->getMessage());
-            return self::result($id, self::toolText('The tool failed on the server side. Try a narrower period or fewer filters.', true));
+            return self::result($id, self::toolText($tool instanceof WriteToolInterface
+                ? 'The tool failed on the server side; nothing was changed.'
+                : 'The tool failed on the server side. Try a narrower period or fewer filters.', true));
         }
         return self::result($id, [
             'content'           => [['type' => 'text', 'text' => $json]],

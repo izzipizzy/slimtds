@@ -67,7 +67,7 @@ own; this repository holds only the application.
 
 ### MCP server
 
-- **`POST /mcp`** — read-only [Model Context Protocol](https://modelcontextprotocol.io) server so an AI client (Claude Code, Codex, Cursor, ...) can query an instance's traffic reports: campaigns, clicks, conversions, pixel events. Nine fixed report tools, no raw SQL, no writes — every call runs in a read-only, 15s-capped transaction.
+- **`POST /mcp`** — [Model Context Protocol](https://modelcontextprotocol.io) server so an AI client (Claude Code, Codex, Cursor, ...) can query an instance's traffic reports: campaigns, offers, clicks, conversions, pixel events. Ten fixed read tools, no raw SQL; every read runs in a read-only, 15s-capped transaction. Separate write keys, each with an explicit tool allowlist, add `create_campaign`, `create_offer`, `update_offer` and `update_flow_offers`, with every change logged. See `docs/MCP.md`.
 - One API key per instance, generated from **Settings → MCP**; IPs are masked to `/24`/`/48` by default before they reach an LLM provider.
 - Connect with `claude mcp add --transport http slimtds https://tds.example.com/mcp --header "Authorization: Bearer stds_YOUR_KEY"`. Full setup for every client, the tool reference and the security model: [docs/MCP.md](docs/MCP.md).
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp;
 
 use App\Mcp\Tool\ToolInterface;
+use App\Mcp\Tool\WriteToolInterface;
 
 final class ToolRegistry
 {
@@ -23,14 +24,42 @@ final class ToolRegistry
         return $this->tools[$name] ?? null;
     }
 
-    /** @return list<array<string,mixed>> */
-    public function describe(): array
+    /**
+     * The tools the given key may call, and only those.
+     * @return list<array<string,mixed>>
+     */
+    public function describe(?McpAccess $access = null): array
     {
-        return array_values(array_map(static fn (ToolInterface $t): array => [
-            'name'        => $t->name(),
-            'description' => $t->description(),
-            'inputSchema' => $t->inputSchema(),
-            'annotations' => ['readOnlyHint' => true, 'openWorldHint' => false],
-        ], $this->tools));
+        $access ??= McpAccess::readKey();
+        $out = [];
+        foreach ($this->tools as $t) {
+            if (!$access->allows($t)) {
+                continue;
+            }
+            $out[] = [
+                'name'        => $t->name(),
+                'description' => $t->description(),
+                'inputSchema' => $t->inputSchema(),
+                'annotations' => $t instanceof WriteToolInterface
+                    ? ['readOnlyHint' => false, 'destructiveHint' => $t->idempotent(), 'idempotentHint' => $t->idempotent(), 'openWorldHint' => false]
+                    : ['readOnlyHint' => true, 'openWorldHint' => false],
+            ];
+        }
+        return $out;
+    }
+
+    /** @return list<string> */
+    public function names(): array
+    {
+        return array_keys($this->tools);
+    }
+
+    /** @return list<string> */
+    public function writeNames(): array
+    {
+        return array_values(array_map(
+            static fn (ToolInterface $t): string => $t->name(),
+            array_filter($this->tools, static fn (ToolInterface $t): bool => $t instanceof WriteToolInterface),
+        ));
     }
 }

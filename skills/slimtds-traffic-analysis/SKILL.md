@@ -7,7 +7,7 @@ description: Analyse traffic of a slimTDS instance through its MCP server — ca
 
 slimTDS routes visitors: a campaign link (`/<slug>`) receives a click, the campaign's flows are tried in order, the first flow whose filters match picks an offer by weight, the visitor is redirected, and the affiliate network later reports a conversion by postback. A pixel on the landers records what happened before the click.
 
-All tools are read-only. If they are missing, the `slimtds` MCP server is not connected — tell the user to open Settings → MCP in their slimTDS admin.
+The report tools are read-only; write tools (create_campaign, create_offer, update_offer, update_flow_offers) appear only on a write key, and only call them when the user asked for that change. If the tools are missing, the `slimtds` MCP server is not connected — tell the user to open Settings → MCP in their slimTDS admin.
 
 ## Vocabulary
 

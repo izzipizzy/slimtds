@@ -12,11 +12,14 @@ final class SkillController
 {
     private const FILE = __DIR__ . '/../../skills/slimtds-traffic-analysis/SKILL.md';
 
-    public function __construct(private readonly ApiKeyService $keys) {}
+    public function __construct(
+        private readonly ApiKeyService $keys,
+        private readonly WriteKeyService $writeKeys,
+    ) {}
 
     public function __invoke(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
-        if (!$this->keys->isEnabled() || !is_file(self::FILE)) {
+        if ((!$this->keys->isEnabled() && !$this->writeKeys->any()) || !is_file(self::FILE)) {
             return $response->withStatus(404);
         }
         $response->getBody()->write((string)file_get_contents(self::FILE));

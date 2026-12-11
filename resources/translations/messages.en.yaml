@@ -75,6 +75,9 @@ campaigns:
     one: '{count} campaign'
     other: '{count} campaigns'
   slug_hint: Leave empty for auto-generation (Base58, 6 chars)
+  slug_placeholder: Empty — generated automatically
+  slug_rule: 'Custom slug: 3–16 Latin letters and digits (a–z, A–Z, 0–9) — no hyphens, underscores or dots; mcp, admin and postback are reserved.'
+  slug_invalid: 'Invalid slug: use 3–16 Latin letters and digits, without hyphens, underscores or dots (mcp, admin and postback are reserved).'
   slug_taken: This slug is already taken
   notes: Notes
   trash_mode: Trash handling
@@ -575,7 +578,7 @@ settings:
     save: Save notifications
   mcp:
     heading: MCP server
-    intro: 'Lets an AI client — Claude Code, Codex, Cursor — read this instance''s traffic reports. Read-only: it cannot change campaigns, flows or offers.'
+    intro: 'Lets an AI client — Claude Code, Codex, Cursor — read this instance''s traffic reports. This key is read-only: it cannot change campaigns, flows or offers. Changes need a separate write key, below.'
     status_off: Off — no key
     status_on: On
     key: Key
@@ -605,6 +608,19 @@ settings:
     skill_hint: 'Optional. Teaches the agent how to read these reports — campaign reviews, bot audits, funnel leaks. The same guidance already reaches every client as MCP prompts.'
     web_note: 'claude.ai in the browser needs OAuth for custom connectors and is not supported.'
     cf_note: 'Behind Cloudflare: if clients get 403, exempt /mcp from Bot Fight Mode.'
+    write_heading: Write keys
+    write_intro: 'For automation that changes campaigns, offers and flows over the API. Each write key calls only the tools ticked for it; the read key above stays read-only. Every change made through a write key is logged below.'
+    write_name: Name
+    write_name_placeholder: e.g. offer-sync script
+    write_tools: Allowed tools
+    write_tools_hint: 'Write tools are in bold. Keep the lookups (list_campaigns, get_campaign, list_offers) so the client can find ids.'
+    write_generate: Create write key
+    write_new_key_title: 'Write key “{name}” — shown once'
+    write_new_key_hint: 'Copy it now: only its hash is stored. Use it in place of the read key in the client snippets.'
+    write_confirm_revoke: 'Clients using this write key lose access at once. Continue?'
+    write_name_required: 'Give the key a name, up to 80 characters.'
+    write_tools_required: 'Tick at least one write tool — for reading only, use the read key.'
+    write_log: Recent changes via write keys
 
 form:
   save: Save

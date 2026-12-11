@@ -7,6 +7,11 @@ use App\Admin\Controller\SettingsController;
 use App\Admin\Repository\AdminRepository;
 use App\Admin\Repository\SettingsRepository;
 use App\Mcp\ApiKeyService;
+use App\Mcp\Tool\Schema;
+use App\Mcp\Tool\ToolInterface;
+use App\Mcp\Tool\WriteToolInterface;
+use App\Mcp\ToolRegistry;
+use App\Mcp\WriteKeyService;
 use App\Shared\Asset\Manifest;
 use App\Shared\Auth\AuthEventLogger;
 use App\Shared\Auth\PasswordHasher;
@@ -18,6 +23,25 @@ use App\Shared\Telegram\TelegramNotifier;
 use App\Shared\View\View;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Slim\Psr7\Response;
+
+/** One read tool and one write tool, enough to exercise the allowlist form. */
+function mcpSettingsTools(): ToolRegistry
+{
+    $read = new class implements ToolInterface {
+        public function name(): string { return 'list_campaigns'; }
+        public function description(): string { return ''; }
+        public function inputSchema(): array { return Schema::object([]); }
+        public function call(array $args): array { return []; }
+    };
+    $write = new class implements WriteToolInterface {
+        public function name(): string { return 'update_offer'; }
+        public function description(): string { return ''; }
+        public function inputSchema(): array { return Schema::object([]); }
+        public function call(array $args): array { return []; }
+        public function idempotent(): bool { return true; }
+    };
+    return new ToolRegistry($read, $write);
+}
 
 // The admin's login is not itself in the session — only $_SESSION['admin_id']
 // is (see AuthMiddleware / LoginController / PasswordController). Resolving
@@ -40,7 +64,11 @@ beforeEach(function (): void {
 
     $this->admins = new AdminRepository($this->db);
     $this->keys = new ApiKeyService(new SettingsRepository($this->db));
-    $this->c = new McpSettingsController($this->keys, $this->admins, new AuthEventLogger($this->db));
+    $this->db->execute('DELETE FROM core.mcp_write_keys');
+    $this->db->execute('DELETE FROM core.mcp_write_log');
+    $this->writeKeys = new WriteKeyService($this->db);
+    $this->tools = mcpSettingsTools();
+    $this->c = new McpSettingsController($this->keys, $this->admins, new AuthEventLogger($this->db), $this->writeKeys, $this->tools);
     $this->req = fn (array $body = []) => (new ServerRequestFactory())
         ->createServerRequest('POST', '/admin/settings/mcp/generate')->withParsedBody($body);
 });
@@ -83,6 +111,8 @@ beforeEach(function (): void {
         new NotificationRegistry(),
         new TelegramNotifier(null, null),
         $this->keys,
+        $this->writeKeys,
+        $this->tools,
     );
 
     $root = dirname(__DIR__, 3);
@@ -128,4 +158,47 @@ test('render includes install snippets pointing at /mcp and the Claude Code one-
     $body = (string)$resp->getBody();
     expect($body)->toContain('/mcp');
     expect($body)->toContain('claude mcp add --transport http slimtds');
+});
+
+// ── Write keys ────────────────────────────────────────────────────────────
+
+test('createWriteKey stores a key limited to the known tools ticked, parks it once, and audits without the secret', function (): void {
+    $r = $this->c->createWriteKey(($this->req)(['name' => 'sync', 'tools' => ['update_offer', 'list_campaigns', 'drop_database']]), new Response());
+    expect($r->getHeaderLine('Location'))->toBe('/admin/settings#mcp');
+    $park = $_SESSION['mcp_new_write_key'];
+    expect($park['key'])->toMatch('/^stdw_[0-9A-Za-z]{40}$/');
+    expect($park['name'])->toBe('sync');
+    $access = $this->writeKeys->verify($park['key']);
+    expect($access)->not->toBeNull();
+    expect($this->writeKeys->all()[0]['allowed_tools'])->toBe(['list_campaigns', 'update_offer']);
+    $d = (string)$this->db->fetchScalar("SELECT details::text FROM core.auth_events WHERE event_type = 'mcp_write_key_generated'");
+    expect($d)->toContain('sync')->not->toContain(substr($park['key'], 9));
+});
+
+test('createWriteKey refuses a key without a write tool or without a name', function (): void {
+    $this->c->createWriteKey(($this->req)(['name' => 'reader', 'tools' => ['list_campaigns']]), new Response());
+    expect($_SESSION['mcp_write_error'])->toBe('settings.mcp.write_tools_required');
+    $this->c->createWriteKey(($this->req)(['name' => '  ', 'tools' => ['update_offer']]), new Response());
+    expect($_SESSION['mcp_write_error'])->toBe('settings.mcp.write_name_required');
+    expect($this->writeKeys->all())->toBe([]);
+});
+
+test('revokeWriteKey deletes the key and audits it; an unknown id is ignored', function (): void {
+    $made = $this->writeKeys->generate('sync', ['update_offer']);
+    $this->c->revokeWriteKey(($this->req)(), new Response(), $made['id']);
+    expect($this->writeKeys->verify($made['key']))->toBeNull();
+    expect((int)$this->db->fetchScalar("SELECT count(*) FROM core.auth_events WHERE event_type = 'mcp_write_key_revoked'"))->toBe(1);
+    $this->c->revokeWriteKey(($this->req)(), new Response(), 'not-a-uuid');
+    expect((int)$this->db->fetchScalar("SELECT count(*) FROM core.auth_events WHERE event_type = 'mcp_write_key_revoked'"))->toBe(1);
+});
+
+test('render lists write keys and shows a new write key exactly once', function (): void {
+    $this->writeKeys->generate('nightly sync', ['update_offer']);
+    $_SESSION['mcp_new_write_key'] = ['key' => 'stdw_' . str_repeat('b', 40), 'name' => 'nightly sync', 'exp' => time() + 300];
+    $resp = $this->settingsCtrl->index(mcpSettingsGet(), new Response(), $this->view);
+    $body = (string)$resp->getBody();
+    expect($body)->toContain('stdw_' . str_repeat('b', 40))->toContain('nightly sync')->toContain('value="update_offer"');
+    expect($resp->getHeaderLine('Cache-Control'))->toBe('no-store');
+    $body2 = (string)$this->settingsCtrl->index(mcpSettingsGet(), new Response(), $this->view)->getBody();
+    expect($body2)->not->toContain('stdw_' . str_repeat('b', 40))->toContain('nightly sync');
 });

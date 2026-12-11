@@ -6,6 +6,8 @@ namespace App\Admin\Controller;
 
 use App\Admin\Repository\SettingsRepository;
 use App\Mcp\ApiKeyService;
+use App\Mcp\ToolRegistry;
+use App\Mcp\WriteKeyService;
 use App\Shared\Db\Connection;
 use App\Shared\Notification\NotificationRegistry;
 use App\Shared\Referer\SearchEngine;
@@ -33,6 +35,8 @@ final class SettingsController
         private readonly NotificationRegistry $notifications,
         private readonly TelegramNotifier $tg,
         private readonly ApiKeyService $mcpKeys,
+        private readonly WriteKeyService $mcpWriteKeys,
+        private readonly ToolRegistry $mcpTools,
     ) {}
 
     public function index(ServerRequestInterface $request, ResponseInterface $response, View $view): ResponseInterface
@@ -114,6 +118,15 @@ final class SettingsController
         $mcpNewKey = (is_array($park) && is_string($park['key'] ?? null) && is_int($park['exp'] ?? null) && $park['exp'] > time())
             ? $park['key']
             : null;
+        // Same one-render, five-minute rule for a new write key.
+        $wpark = $_SESSION['mcp_new_write_key'] ?? null;
+        unset($_SESSION['mcp_new_write_key']);
+        $mcpNewWriteKey = (is_array($wpark) && is_string($wpark['key'] ?? null) && is_string($wpark['name'] ?? null)
+            && is_int($wpark['exp'] ?? null) && $wpark['exp'] > time())
+            ? ['key' => $wpark['key'], 'name' => $wpark['name']]
+            : null;
+        $mcpWriteError = is_string($_SESSION['mcp_write_error'] ?? null) ? $_SESSION['mcp_write_error'] : null;
+        unset($_SESSION['mcp_write_error']);
 
         $values = $this->repo->all();
         $data = array_merge(
@@ -136,6 +149,12 @@ final class SettingsController
                 'mcp_status'    => $this->mcpKeys->status(),
                 'mcp_full_ip'   => $this->mcpKeys->fullIp(),
                 'mcp_new_key'   => $mcpNewKey,
+                'mcp_write_keys'    => $this->mcpWriteKeys->all(),
+                'mcp_write_log'     => $this->mcpWriteKeys->recentLog(),
+                'mcp_tool_names'    => $this->mcpTools->names(),
+                'mcp_write_tools'   => $this->mcpTools->writeNames(),
+                'mcp_new_write_key' => $mcpNewWriteKey,
+                'mcp_write_error'   => $mcpWriteError,
                 'mcp_origin'    => rtrim((string)($_ENV['APP_URL'] ?? 'https://slimtds.local'), '/'),
             ],
         );
@@ -143,7 +162,7 @@ final class SettingsController
         // Only the render that actually carries the one-time plaintext key
         // gets no-store, so back/forward cache can't redisplay it; every
         // other admin page keeps its normal caching.
-        return $mcpNewKey !== null ? $resp->withHeader('Cache-Control', 'no-store') : $resp;
+        return ($mcpNewKey !== null || $mcpNewWriteKey !== null) ? $resp->withHeader('Cache-Control', 'no-store') : $resp;
     }
 
     /**

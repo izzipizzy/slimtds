@@ -1,12 +1,14 @@
 # MCP server
 
-slimTDS exposes a read-only [Model Context Protocol](https://modelcontextprotocol.io)
+slimTDS exposes a [Model Context Protocol](https://modelcontextprotocol.io)
 server at `POST /mcp` so an AI client — Claude Code, Codex, Cursor, VS Code,
 Windsurf, Claude Desktop and similar — can query a running instance's traffic
 reports directly, without anyone hand-copying numbers into a chat. It is not a
-general database connector: nine fixed report tools cover campaigns, clicks,
-conversions and pixel events, there is no raw SQL, and no tool writes
-anything.
+general database connector: ten fixed read tools cover campaigns, offers,
+clicks, conversions and pixel events, and there is no raw SQL. The instance's
+main key is read-only. Separate [write keys](#write-keys), each limited to an
+explicit list of tools, can also create campaigns and offers, change offers
+and set which offers a flow rotates.
 
 ## What it is
 
@@ -15,11 +17,14 @@ lets a model read the results of that routing — clicks, conversions, bot and
 trash volume, pixel events — the same way the admin UI's reports do, through
 the same repositories, so the numbers never drift apart.
 
-Every `tools/call` runs inside a transaction with
+Every read tool call runs inside a transaction with
 `SET LOCAL transaction_read_only = on` and a 15-second
 `SET LOCAL statement_timeout`, so the read-only guarantee is a property of the
 database connection itself, not just a promise the code makes. A bug in a
-tool cannot change data, and a slow query cannot hang the connection.
+read tool cannot change data, and a slow query cannot hang the connection.
+That holds whichever key makes the call. Write tools run in their own
+transaction, which commits the change together with its row in the write log
+or rolls back both.
 
 **Protocol:** Streamable HTTP, stateless — no sessions, no SSE stream — with
 JSON-RPC 2.0 messages over `POST`. Protocol versions `2025-11-25`,
@@ -104,7 +109,7 @@ export SLIMTDS_API_KEY="stds_YOUR_KEY"
 ```
 
 Confirm the connection: `claude mcp list` should show `slimtds` as connected;
-inside a Claude Code session, `/mcp` lists it along with its nine tools.
+inside a Claude Code session, `/mcp` lists it along with the tools its key may call.
 
 `claude.ai` in the browser is **not supported** — custom connectors there
 require OAuth, which this server does not implement. Use one of the clients
@@ -135,14 +140,15 @@ mkdir -p ~/.codex/skills/slimtds-traffic-analysis && \
 
 ## Tools
 
-All nine tools carry `annotations.readOnlyHint = true`. Every result comes
+The read tools carry `annotations.readOnlyHint = true`. Every result comes
 back both as `structuredContent` and as the same JSON in a `text` content
 block, for clients that only read one of the two.
 
 | Tool | Returns | Arguments |
 |---|---|---|
 | `list_campaigns` | Every campaign with its slug, status, number of flows, clicks, approved conversions and revenue in the period. Start here: the slug is what the other tools take as `campaign`. | `period`, `from`, `to` |
-| `get_campaign` | One campaign with its flows in matching order: each flow's filters (AND inside a group, OR across groups), target offers with weights, and what happens to clicks no flow matches (trash mode). | `campaign` (required) |
+| `get_campaign` | One campaign with its flows in matching order: each flow's id, filters (AND inside a group, OR across groups), schema id, target offers with ids and weights, and what happens to clicks no flow matches (trash mode). | `campaign` (required) |
+| `list_offers` | All offers, newest first: id, name, URL, default payout, currency, active flag, postback URLs and how many flows rotate each one. | `search` (substring of name or URL) |
 | `traffic_summary` | KPIs for a period: clicks, unique visitors, conversions (with a per-status split: approved, pending, hold, rejected), approved revenue, CR and EPC, plus how many bot and trash clicks fall under the same filters. Call it twice to compare periods. | the common arguments |
 | `traffic_timeline` | Clicks, unique clicks and bot clicks per time bucket. Hourly for periods up to 8 days, daily beyond. Set `bots=include` to see the bot series. | the common arguments |
 | `traffic_breakdown` | Clicks grouped by one dimension, with unique clicks, conversions, approved revenue and CR per row, largest first. | `dimension` (required, one of `country`, `city`, `device`, `os`, `browser`, `referer_domain`, `utm_source`, `lander`, `offer`, `flow`, `asn`, `bot_name`, `hour_of_day`), the common arguments, `limit` (rows, default 50) |
@@ -157,6 +163,41 @@ whitelist in code — no argument ever reaches the database as an identifier.
 
 In `traffic_summary`, `bot_clicks` counts bots including trash, while
 `trash_clicks` follows the `bots` filter (default: excludes bots).
+
+## Write keys
+
+The key above never writes, and nothing on this page changes that. For
+automation that should change things through the API instead of through admin
+forms, create a **write key**: **Settings → MCP → Write keys**, give it a name
+and tick the tools it may call. Each write key:
+
+- starts with `stdw_` (the read key starts with `stds_`) and, like the read key,
+  is shown once and stored only as a SHA-256 hash;
+- lists and calls **only** the tools ticked for it. Anything else answers
+  `Unknown tool`, as if it did not exist. The form preselects every write tool
+  plus the lookups `list_campaigns`, `get_campaign` and `list_offers`, which a
+  client needs to find ids;
+- has its own budget of 120 requests per minute, separate from the read key
+  and from other write keys;
+- can be revoked on its own. Creating and revoking write keys is audited
+  (`mcp_write_key_generated`, `mcp_write_key_revoked`).
+
+Use the write key in place of the read key in any of the client snippets.
+
+Every successful write call is logged with its key name, tool, arguments and
+result in `core.mcp_write_log`, in the same transaction as the change. The
+latest entries show under the write keys on the settings tab. Write tools
+validate with the same forms the admin UI uses, so they accept nothing the UI
+would refuse; on top of that they take only `http(s)` URLs, and an offer that
+a curl-proxy flow rotates cannot have its URL changed through the API. Updates
+lock the row they change, so concurrent calls never write back stale fields.
+
+| Tool | Does | Arguments |
+|---|---|---|
+| `create_campaign` | Creates a campaign with no flows and returns its id, slug and public URL. | `name` (required), `slug` (omit for a random Base58 one; otherwise 3–16 ASCII letters and digits, `^[a-zA-Z0-9]{3,16}$`, no hyphens; `mcp`, `admin`, `postback` are reserved), `trash_mode` (0–7, default 0), `trash_url` (required by modes 1, 4, 5, 6, 7), `is_active` (default true), `notes` |
+| `create_offer` | Creates a global offer. | `name`, `url` (required), `payout`, `currency` (default `USD`), `is_active` (default true), `postback_urls` (array) |
+| `update_offer` | Changes only the fields passed; tracking setup and postback token stay. The change reaches every flow that rotates the offer. | `offer` (id, or exact name if unique; required), `name`, `url`, `payout` (`null` clears it), `currency`, `is_active`, `postback_urls` (replaces the list; `[]` removes all) |
+| `update_flow_offers` | Replaces a flow's offer rotation and optionally its redirect schema; filters, position and everything else stay. Warns about inactive offers and weights that do not sum to 100. | `campaign`, `flow` (id, or exact name if unique in the campaign), `offers` (list of `{offer, weight}`, weight 0–100), `schema_id` (1–8, 13 or 16; curl proxy and schemas with their own content are set in the admin, and a flow already on one of those must be switched to a listed schema in the same call) |
 
 ## Common arguments
 
@@ -205,6 +246,9 @@ Accepted wherever they make sense, across the tools above:
   is meaningful.
 - Never returned by any tool, regardless of arguments: offer postback
   tokens, a conversion's `raw_query`, password hashes, or session data.
+- Write keys are a separate kind of key with an explicit allowlist (see
+  [Write keys](#write-keys)); the read key can neither see nor call a write
+  tool.
 - Key generation and revocation are written to the audit log
   (`mcp_key_generated`, `mcp_key_revoked`) with the admin login, IP and user
   agent — never the plaintext key, only its prefix.

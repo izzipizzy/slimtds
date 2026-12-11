@@ -150,6 +150,8 @@ return static function (App $app): void {
         $g->post('/settings/mcp/generate', [\App\Admin\Controller\McpSettingsController::class, 'generate']);
         $g->post('/settings/mcp/revoke',   [\App\Admin\Controller\McpSettingsController::class, 'revoke']);
         $g->post('/settings/mcp/options',  [\App\Admin\Controller\McpSettingsController::class, 'options']);
+        $g->post('/settings/mcp/write-keys', [\App\Admin\Controller\McpSettingsController::class, 'createWriteKey']);
+        $g->post('/settings/mcp/write-keys/{id}/revoke', [\App\Admin\Controller\McpSettingsController::class, 'revokeWriteKey']);
 
         // Statistics dashboard
         $g->get('/statistics', [\App\Admin\Controller\StatsController::class, 'index']);

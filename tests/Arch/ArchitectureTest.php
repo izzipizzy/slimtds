@@ -45,9 +45,12 @@ arch('repositories live in Repository namespaces')
         'App\Admin\Repository\Flow',
     ]);
 
-arch('mcp reads through repositories and shared code only')
+// Admin\Form is allowed on purpose: the MCP write tools validate with the
+// very forms the admin UI uses, so an API write can never accept what the
+// UI would refuse.
+arch('mcp goes through repositories, admin forms and shared code only')
     ->expect('App\Mcp')
-    ->not->toUse(['App\Admin\Controller', 'App\Admin\Middleware', 'App\Admin\Form', 'App\Engine', 'App\Pixel', 'App\Postback', 'App\Cron']);
+    ->not->toUse(['App\Admin\Controller', 'App\Admin\Middleware', 'App\Engine', 'App\Pixel', 'App\Postback', 'App\Cron']);
 
 arch('only the settings ui reaches into mcp')
     ->expect('App\Mcp')

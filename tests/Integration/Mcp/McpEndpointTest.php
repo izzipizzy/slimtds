@@ -14,6 +14,7 @@ use App\Mcp\SkillController;
 use App\Mcp\Tool\Schema;
 use App\Mcp\Tool\ToolInterface;
 use App\Mcp\ToolRegistry;
+use App\Mcp\WriteKeyService;
 use App\Shared\Db\Connection;
 use App\Shared\RateLimit\RateLimiter;
 use Psr\Http\Message\ResponseInterface;
@@ -26,7 +27,9 @@ beforeEach(function (): void {
     $this->db = new Connection(pdo());
     $this->db->execute("DELETE FROM core.settings WHERE key LIKE 'mcp_%'");
     $this->db->execute("DELETE FROM core.rate_limits WHERE key LIKE 'mcp_%'");
+    $this->db->execute('DELETE FROM core.mcp_write_keys');
     $this->keys = new ApiKeyService(new SettingsRepository($this->db));
+    $this->writeKeys = new WriteKeyService($this->db);
 
     $writer = new class($this->db) implements ToolInterface {
         public function __construct(private Connection $db) {}
@@ -42,8 +45,9 @@ beforeEach(function (): void {
     $this->mcp = new McpController(
         new JsonRpcDispatcher(new ToolRegistry($writer), new PromptRegistry(), 'test', McpController::readOnlyGuard($this->db)),
         $this->keys,
+        $this->writeKeys,
     );
-    $mw = new BearerAuthMiddleware($this->keys, new RateLimiter($this->db));
+    $mw = new BearerAuthMiddleware($this->keys, new RateLimiter($this->db), $this->writeKeys);
     $handler = new class($this->mcp) implements RequestHandlerInterface {
         public function __construct(private McpController $c) {}
         public function handle(ServerRequestInterface $request): ResponseInterface
@@ -169,7 +173,7 @@ test('methodNotAllowed is 404 while disabled and 405 with Allow: POST once a key
 });
 
 test('the skill is public once MCP is on, and absent before', function (): void {
-    $skill = new SkillController($this->keys);
+    $skill = new SkillController($this->keys, $this->writeKeys);
     $req = (new ServerRequestFactory())->createServerRequest('GET', '/mcp/skill');
     expect($skill($req, new Response())->getStatusCode())->toBe(404);
     $this->keys->generate();
@@ -177,4 +181,29 @@ test('the skill is public once MCP is on, and absent before', function (): void 
     expect($r->getStatusCode())->toBe(200);
     expect($r->getHeaderLine('Content-Type'))->toBe('text/markdown; charset=utf-8');
     expect((string)$r->getBody())->toContain('name: slimtds-traffic-analysis');
+});
+
+// ── Write keys ────────────────────────────────────────────────────────────
+
+test('a write key alone turns the endpoint on and authenticates with its own access', function (): void {
+    $made = $this->writeKeys->generate('sync', ['write']);
+    $list = ($this->post)('{"jsonrpc":"2.0","id":1,"method":"tools/list"}', $made['key']);
+    expect($list->getStatusCode())->toBe(200);
+    expect(array_column(json_decode((string)$list->getBody(), true)['result']['tools'], 'name'))->toBe(['write']);
+    expect(($this->post)($this->ping, 'stdw_wrong')->getStatusCode())->toBe(401);
+    expect($this->writeKeys->all()[0]['last_used_at'])->not->toBeNull();
+});
+
+test('a revoked write key is refused', function (): void {
+    $made = $this->writeKeys->generate('sync', ['write']);
+    $this->keys->generate();
+    $this->writeKeys->revoke($made['id']);
+    expect(($this->post)($this->ping, $made['key'])->getStatusCode())->toBe(401);
+});
+
+test('the skill is served when only a write key exists', function (): void {
+    $skill = new SkillController($this->keys, $this->writeKeys);
+    $req = (new ServerRequestFactory())->createServerRequest('GET', '/mcp/skill');
+    $this->writeKeys->generate('sync', ['write']);
+    expect($skill($req, new Response())->getStatusCode())->toBe(200);
 });

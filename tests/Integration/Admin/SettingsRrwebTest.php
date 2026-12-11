@@ -25,6 +25,8 @@ beforeEach(function (): void {
         new NotificationRegistry(),
         new TelegramNotifier(null, null),
         new ApiKeyService($this->repo),
+        new \App\Mcp\WriteKeyService($this->db),
+        new \App\Mcp\ToolRegistry(),
     );
 
     $root         = dirname(__DIR__, 3);

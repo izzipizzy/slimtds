@@ -16,15 +16,18 @@ final class BearerAuthMiddleware implements MiddlewareInterface
     private const FAILS_PER_MINUTE = 10;
     private const REQUESTS_PER_MINUTE = 120;
 
+    public const ACCESS_ATTRIBUTE = 'mcp_access';
+
     public function __construct(
         private readonly ApiKeyService $keys,
         private readonly RateLimiter $limiter,
+        private readonly WriteKeyService $writeKeys,
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         // Until the owner generates a key the endpoint does not exist.
-        if (!$this->keys->isEnabled()) {
+        if (!$this->keys->isEnabled() && !$this->writeKeys->any()) {
             return $this->json(404, 'Not found');
         }
         $presented = preg_match('/^Bearer\s+(\S+)$/i', $request->getHeaderLine('Authorization'), $m) === 1 ? $m[1] : '';
@@ -39,7 +42,18 @@ final class BearerAuthMiddleware implements MiddlewareInterface
                 return $this->json(429, 'Rate limit exceeded')->withHeader('Retry-After', (string)max(1, $decision->resetAt - time()));
             }
             $this->keys->touch();
-            return $handler->handle($request);
+            return $handler->handle($request->withAttribute(self::ACCESS_ATTRIBUTE, McpAccess::readKey()));
+        }
+        // A write key has its own bucket, so automation on one key never
+        // starves an analyst on the read key or on another write key.
+        $access = $presented !== '' ? $this->writeKeys->verify($presented) : null;
+        if ($access !== null && $access->keyId !== null) {
+            $decision = $this->limiter->hit('mcp_key:' . $access->keyId, self::REQUESTS_PER_MINUTE, 60);
+            if (!$decision->allowed) {
+                return $this->json(429, 'Rate limit exceeded')->withHeader('Retry-After', (string)max(1, $decision->resetAt - time()));
+            }
+            $this->writeKeys->touch($access->keyId);
+            return $handler->handle($request->withAttribute(self::ACCESS_ATTRIBUTE, $access));
         }
 
         // Missing or wrong key: throttle by REMOTE_ADDR, the same source

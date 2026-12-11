@@ -16,6 +16,13 @@ final class FlowRepository
         return $row === null ? null : Flow::fromRow($row);
     }
 
+    /** Row-locks the flow until the surrounding transaction ends; returns it as it stands then. */
+    public function lockForUpdate(string $id): ?Flow
+    {
+        $row = $this->db->fetchOne('SELECT * FROM core.flows WHERE id = :id FOR UPDATE', ['id' => $id]);
+        return $row === null ? null : Flow::fromRow($row);
+    }
+
     /** @return list<Flow> */
     public function forCampaign(string $campaignId): array
     {

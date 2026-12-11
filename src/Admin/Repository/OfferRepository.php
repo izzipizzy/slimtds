@@ -69,6 +69,44 @@ final class OfferRepository
     }
 
     /**
+     * Row-locks the offer until the surrounding transaction ends, so a
+     * read-modify-write (MCP update_offer) cannot interleave with another.
+     * Returns the offer as it stands once the lock is held.
+     */
+    public function lockForUpdate(string $id): ?Offer
+    {
+        $row = $this->db->fetchOne('SELECT * FROM core.offers WHERE id = :id FOR UPDATE', ['id' => $id]);
+        return $row === null ? null : Offer::fromRow($row);
+    }
+
+    /**
+     * Response schemas of the flows that rotate this offer. Compared without
+     * case, as routing does: a target saved with an upper-case UUID still
+     * routes to this offer, so it must still count here.
+     * @return list<int>
+     */
+    public function flowSchemaIds(string $offerId): array
+    {
+        return array_map('intval', array_column($this->db->fetchAll(
+            <<<'SQL'
+                SELECT DISTINCT f.schema_id FROM core.flows f
+                WHERE f.target_type = 'offers'
+                  AND EXISTS (
+                      SELECT 1 FROM jsonb_array_elements(f.target_offers) elem
+                      WHERE jsonb_typeof(elem) = 'object' AND lower(elem ->> 'offer_id') = lower(:oid)
+                  )
+            SQL,
+            ['oid' => $offerId],
+        ), 'schema_id'));
+    }
+
+    /** How many offers carry exactly this name — callers that must not guess refuse when it is over one. */
+    public function countByName(string $name): int
+    {
+        return (int)$this->db->fetchScalar('SELECT count(*) FROM core.offers WHERE name = :n', ['n' => $name]);
+    }
+
+    /**
      * All offers (global). Optional pagination.
      * @return list<Offer>
      */

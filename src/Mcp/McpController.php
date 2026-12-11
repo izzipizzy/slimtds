@@ -15,6 +15,7 @@ final class McpController
     public function __construct(
         private readonly JsonRpcDispatcher $dispatcher,
         private readonly ApiKeyService $keys,
+        private readonly WriteKeyService $writeKeys,
     ) {}
 
     public function __invoke(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
@@ -23,7 +24,10 @@ final class McpController
         if (strlen($raw) > self::MAX_BODY) {
             return $response->withStatus(413);
         }
-        $answer = $this->dispatcher->handle($raw);
+        // No attribute means the request did not come through
+        // BearerAuthMiddleware: treat it as the least privileged key.
+        $access = $request->getAttribute(BearerAuthMiddleware::ACCESS_ATTRIBUTE);
+        $answer = $this->dispatcher->handle($raw, $access instanceof McpAccess ? $access : McpAccess::readKey());
         if ($answer === null) {
             return $response->withStatus(202);
         }
@@ -38,7 +42,7 @@ final class McpController
      */
     public function methodNotAllowed(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
-        if (!$this->keys->isEnabled()) {
+        if (!$this->keys->isEnabled() && !$this->writeKeys->any()) {
             return $response->withStatus(404);
         }
         return $response->withStatus(405)->withHeader('Allow', 'POST');
@@ -58,5 +62,22 @@ final class McpController
             $db->pdo->exec("SET LOCAL statement_timeout = '15s'");
             return $fn();
         });
+    }
+
+    /**
+     * The guard around a write tool: one transaction that commits the change
+     * and its row in core.mcp_write_log together, or neither. Still capped
+     * at 15s; not read-only, which is the point.
+     */
+    public static function writeGuard(Connection $db, WriteKeyService $writeKeys): \Closure
+    {
+        return static fn (callable $fn, string $tool, array $args, McpAccess $access): mixed => $db->transactional(
+            static function () use ($db, $fn, $tool, $args, $access, $writeKeys): mixed {
+                $db->pdo->exec("SET LOCAL statement_timeout = '15s'");
+                $result = $fn();
+                $writeKeys->log($access, $tool, $args, is_array($result) ? $result : []);
+                return $result;
+            },
+        );
     }
 }
