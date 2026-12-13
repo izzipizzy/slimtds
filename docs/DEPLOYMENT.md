@@ -159,6 +159,8 @@ TELEGRAM_BOT_TOKEN=1234567890:AAAAA...
 TELEGRAM_CHAT_ID=-100xxxxxxxx
 ```
 
+`TELEGRAM_CHAT_ID` accepts several chats separated by commas (`111,222,-100333`): every message goes to each of them. A person must press Start in the bot before it can write to them.
+
 The cron container will automatically start sending digests and alerts. To test immediately:
 
 ```bash
