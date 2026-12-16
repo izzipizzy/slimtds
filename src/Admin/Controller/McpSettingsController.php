@@ -9,7 +9,7 @@ use App\Mcp\ApiKeyService;
 use App\Mcp\ToolRegistry;
 use App\Mcp\WriteKeyService;
 use App\Shared\Auth\AuthEventLogger;
-use App\Shared\RealIp;
+use App\Shared\Http\ClientIp;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -79,7 +79,7 @@ final class McpSettingsController
         $this->audit->log(
             AuthEventLogger::EVENT_MCP_WRITE_KEY_GENERATED,
             $this->currentAdminLogin(),
-            RealIp::from($request),
+            ClientIp::from($request) ?: null,
             $request->getHeaderLine('User-Agent') ?: null,
             ['name' => $name, 'prefix' => substr($created['key'], 0, 9), 'tools' => $tools],
         );
@@ -93,7 +93,7 @@ final class McpSettingsController
             $this->audit->log(
                 AuthEventLogger::EVENT_MCP_WRITE_KEY_REVOKED,
                 $this->currentAdminLogin(),
-                RealIp::from($request),
+                ClientIp::from($request) ?: null,
                 $request->getHeaderLine('User-Agent') ?: null,
                 $gone,
             );
@@ -107,7 +107,7 @@ final class McpSettingsController
         $this->audit->log(
             $event,
             $this->currentAdminLogin(),
-            RealIp::from($request),
+            ClientIp::from($request) ?: null,
             $request->getHeaderLine('User-Agent') ?: null,
             ['prefix' => $prefix ?? $this->keys->status()['prefix']],
         );

@@ -23,5 +23,9 @@
 
     @pixelConfig path /p.js
     rewrite @pixelConfig /index.php
-    php_server
+    # Real client IP for security checks (App\Shared\Http\ClientIp):
+    # {client_ip} honours trusted_proxies, unlike REMOTE_ADDR.
+    php_server {
+        env SLIMTDS_CLIENT_IP {client_ip}
+    }
 }

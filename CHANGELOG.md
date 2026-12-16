@@ -9,6 +9,34 @@ public parent. A prepared target may carry a `## [x.y.z]` heading when explicitl
 marked as unpublished; all predecessor headings must name published releases.
 Versions before the public repository remain under the plain heading at the bottom.
 
+## [0.10.1] — 2026-12-17
+
+### Security
+
+- Login and MCP rate limits now count the real client IP behind Cloudflare.
+  Before, they counted the Cloudflare edge, so one attacker spread over many
+  edges barely hit the per-IP limit, and the login audit log showed edge
+  addresses. Caddy passes its `{client_ip}` (which honours `trusted_proxies`)
+  to PHP as `SLIMTDS_CLIENT_IP`; a client cannot set it with a header.
+  Cloudflare's IPv6 ranges are now trusted too.
+- Whitespace around the login no longer buys a fresh set of attempts: ` admin`
+  and `admin` share one limit, as they already shared one account.
+- The pixel drops events whose name is not a name: it must start with a letter
+  and contain only letters, digits and `_ . : -`, up to 64 characters. Scanner
+  probes such as `sleep(15)` no longer land in "Top events". Nothing was ever
+  executed: storage is parameterised and output escaped.
+
+### Runtime
+
+- FrankenPHP 1.14.1 (three security fixes), Symfony 8.2.2 and other patch
+  updates.
+
+### Upgrading
+
+Rebuild the images; no migrations. If you run your own Caddyfile, add
+`env SLIMTDS_CLIENT_IP {client_ip}` inside every `php_server` block — without
+it the limits fall back to the connecting address.
+
 ## [0.10.0] — 2026-12-11
 
 ### MCP write keys

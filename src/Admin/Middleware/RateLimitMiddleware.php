@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Admin\Middleware;
 
 use App\Shared\Auth\AuthEventLogger;
+use App\Shared\Http\ClientIp;
 use App\Shared\RateLimit\RateLimiter;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -30,7 +31,11 @@ final class RateLimitMiddleware implements MiddlewareInterface
     {
         $ip = $this->resolveIp($request);
         $parsed = $request->getParsedBody();
-        $login = is_array($parsed) && isset($parsed['login']) && is_string($parsed['login']) ? $parsed['login'] : '';
+        // Normalise exactly as LoginController does (trim) before keying the
+        // limiter. Without it `admin`, ` admin`, `admin\t` … were separate
+        // buckets that all reached the same account, so a brute force got a
+        // fresh 5-attempt budget per whitespace variant (seen on prod).
+        $login = is_array($parsed) && isset($parsed['login']) && is_string($parsed['login']) ? trim($parsed['login']) : '';
         $cookies = $request->getCookieParams();
         $cookieToken = $cookies[$_ENV['SESSION_NAME'] ?? 'slimtds_sess'] ?? '';
 
@@ -73,9 +78,8 @@ final class RateLimitMiddleware implements MiddlewareInterface
 
     private function resolveIp(ServerRequestInterface $request): string
     {
-        $server = $request->getServerParams();
-        // In dev we trust REMOTE_ADDR. In prod behind CF, Caddy already rewrites it.
-        $ip = $server['REMOTE_ADDR'] ?? '';
-        return is_string($ip) ? $ip : '';
+        // Never a client-supplied header; behind Cloudflare this is the real
+        // client, not the CF edge (see ClientIp).
+        return ClientIp::from($request);
     }
 }

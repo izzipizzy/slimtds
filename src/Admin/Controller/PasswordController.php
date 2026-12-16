@@ -110,8 +110,7 @@ final class PasswordController
 
     private function resolveIp(ServerRequestInterface $request): ?string
     {
-        $server = $request->getServerParams();
-        $ip = $server['REMOTE_ADDR'] ?? null;
-        return is_string($ip) && $ip !== '' ? $ip : null;
+        $ip = \App\Shared\Http\ClientIp::from($request);
+        return $ip !== '' ? $ip : null;
     }
 }

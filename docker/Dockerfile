@@ -26,7 +26,7 @@ RUN composer dump-autoload --optimize --classmap-authoritative
 
 # ===== Stage: runtime =====
 # Pin the PHP 8.5 / FrankenPHP runtime for reproducible builds.
-FROM dunglas/frankenphp:1.14.0-php8.5.13-alpine@sha256:45b44e677ae199015523e2e4d4a3543cf852d15e9c2aa6dca0f441a959f749dc AS runtime
+FROM dunglas/frankenphp:1.14.1-php8.5.13-alpine@sha256:8870212ca8490c94509d5410f6bd7414298234b515b13d5bf68eb0f09a742414 AS runtime
 
 # Системные зависимости для расширений
 RUN apk add --no-cache \

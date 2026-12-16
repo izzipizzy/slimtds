@@ -18,7 +18,7 @@
         "@tailwindcss/cli": "4.3.5",
         "alpinejs": "3.17.6",
         "echarts": "6.1.0",
-        "playwright": "1.65.2",
+        "playwright": "1.66.0",
         "tailwindcss": "4.3.5"
     },
     "dependencies": {

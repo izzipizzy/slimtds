@@ -76,4 +76,27 @@ test('production Caddyfiles are accepted by the runtime that serves them', funct
 })->with([
     'Cloudflare production mode' => 'config/frankenphp/Caddyfile.cf',
     'direct production mode' => 'config/frankenphp/Caddyfile.direct',
+    'demo mode' => 'config/frankenphp/Caddyfile.demo',
+    'dev mode' => 'config/frankenphp/Caddyfile.dev',
+]);
+
+/*
+ * App\Shared\Http\ClientIp trusts the SLIMTDS_CLIENT_IP server variable for
+ * login and MCP rate limits. A php_server without it silently falls back to
+ * REMOTE_ADDR, which behind Cloudflare is the CF edge: one attacker spread
+ * over many edges escapes the per-IP limit. Every PHP entry point must set it.
+ */
+test('every php_server passes the trusted client IP to PHP', function (string $relativePath): void {
+    $text = (string)file_get_contents(dirname(__DIR__, 3) . '/' . $relativePath);
+
+    $servers = preg_match_all('/^\s*php_server\b/m', $text);
+    $withIp  = preg_match_all('/^\s*php_server\s*\{\s*\n\s*env\s+SLIMTDS_CLIENT_IP\s+\{client_ip\}\s*\n\s*\}/m', $text);
+
+    expect($servers)->toBeGreaterThan(0);
+    expect($withIp)->toBe($servers);
+})->with([
+    'config/frankenphp/Caddyfile.cf',
+    'config/frankenphp/Caddyfile.direct',
+    'config/frankenphp/Caddyfile.demo',
+    'config/frankenphp/Caddyfile.dev',
 ]);

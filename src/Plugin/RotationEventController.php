@@ -53,8 +53,9 @@ final class RotationEventController
     public function event(Request $request,Response $response): Response
     {
         try{
-            // Use the server-resolved peer, never caller-supplied attribution headers.
-            $decision=$this->limiter->hit('plugin-events:'.hash('sha256',(string)($request->getServerParams()['REMOTE_ADDR']??'unknown')),120,60);
+            // Use the server-resolved client, never caller-supplied attribution headers.
+            $ip=\App\Shared\Http\ClientIp::from($request);
+            $decision=$this->limiter->hit('plugin-events:'.hash('sha256',$ip!==''?$ip:'unknown'),120,60);
             if(!$decision->allowed)return $response->withStatus(429)->withHeader('Access-Control-Allow-Origin','*')->withHeader('Cache-Control','no-store')->withHeader('Retry-After',(string)max(1,$decision->resetAt-time()));
             $raw=(string)$request->getBody();if(strlen($raw)>8192)throw new \InvalidArgumentException('Event too large');$data=json_decode($raw,true,16,JSON_THROW_ON_ERROR);if(!is_array($data)||!in_array($data['event']??null,['impression','close','click'],true))throw new \InvalidArgumentException('Invalid event');$this->validate($data);$this->record($data);return $response->withStatus(204)->withHeader('Access-Control-Allow-Origin','*')->withHeader('Cache-Control','no-store');}
         catch(\InvalidArgumentException|\JsonException){return $response->withStatus(422)->withHeader('Access-Control-Allow-Origin','*');}

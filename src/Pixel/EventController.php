@@ -26,16 +26,26 @@ use Psr\Http\Message\ServerRequestInterface;
  *   sh    int      screen height
  *   fp    string   FingerprintJS visitorId
  *   t     int      unix timestamp (client side, informational)
- *   event string   event name (default: pageview)
+ *   event string   event name (default: pageview); must match EVENT_NAME_RE,
+ *                  otherwise the whole event is dropped (still 204)
  *   props object   custom props
  *
  * Responses:
  *   400  missing or invalid `c`
  *   404  campaign not found
- *   204  success (+ Set-Cookie: vu=... if new visitor)
+ *   204  success (+ Set-Cookie: vu=... if new visitor), or an invalid event
+ *        name silently dropped
  */
 final class EventController
 {
+    /**
+     * Allowed event names: a letter first (any script), then letters, digits
+     * and `_ . : -`, 64 chars at most. Covers `pageview`, `add_to_cart`,
+     * `view:pricing`, `покупка`; rejects scanner payloads (`sleep(15)`,
+     * `' OR 1=1 --`) that would otherwise land in stats and "top events".
+     */
+    public const string EVENT_NAME_RE = '/^\p{L}[\p{L}\p{N}_.:-]{0,63}$/uD';
+
     public function __construct(
         private readonly CampaignRepository $campaigns,
         private readonly VisitorResolver $visitorResolver,
@@ -87,6 +97,17 @@ final class EventController
                 ->withHeader('Content-Type', 'application/json'));
         }
 
+        // ── Validate event name: junk is dropped, not stored ─────────────
+        // Missing / null / '' means the default `pageview`. Anything else must
+        // be a well-formed name. The answer is the same 204 as for a stored
+        // event, so a scanner learns nothing, and no cookie is set.
+        $event = $data['event'] ?? null;
+        if ($event === null || $event === '') {
+            $event = 'pageview';
+        } elseif (!is_string($event) || preg_match(self::EVENT_NAME_RE, $event) !== 1) {
+            return $this->withCors($request, $response->withStatus(204));
+        }
+
         // ── Resolve visitor identity (sync, fast) — needed for Set-Cookie now ─
         $ip = $this->resolveIp($request);
         $ua = is_string($data['ua'] ?? null) ? $data['ua'] : $request->getHeaderLine('User-Agent');
@@ -112,7 +133,7 @@ final class EventController
                 'payload' => json_encode([
                     'campaign_id' => $campaign->id,
                     'fp'          => is_string($data['fp'] ?? null) && $data['fp'] !== '' ? $data['fp'] : null,
-                    'event'       => is_string($data['event'] ?? null) && $data['event'] !== '' ? $data['event'] : 'pageview',
+                    'event'       => $event,
                     'url'         => is_string($data['url'] ?? null) ? $data['url'] : null,
                     'ref'         => is_string($data['ref'] ?? null) ? $data['ref'] : null,
                     'eref'        => is_string($data['eref'] ?? null) && $data['eref'] !== '' ? $data['eref'] : null,

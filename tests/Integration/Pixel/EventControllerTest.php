@@ -151,3 +151,47 @@ test('new visitor gets Set-Cookie vu header', function (): void {
     expect($cookie)->toContain('vu=');
     expect($cookie)->toContain('Path=/');
 });
+
+// ── event name validation ───────────────────────────────────────────────────
+
+test('well-formed custom event names are stored', function (string $name): void {
+    $resp = ($this->ctrl)(pixelRequest(['c' => 'px01', 'event' => $name, 'fp' => 'fpok']), new Response());
+
+    expect($resp->getStatusCode())->toBe(204);
+    $row = $this->db->fetchOne('SELECT payload FROM stats.pixel_events_inbox LIMIT 1');
+    expect(json_decode((string)$row['payload'], true)['event'])->toBe($name);
+})->with(['pageview', 'add_to_cart', 'view:pricing', 'Lead', 'step-2.done', 'покупка', 'шаг_2', str_repeat('a', 64), str_repeat('я', 64)]);
+
+test('missing or empty event falls back to pageview', function (array $extra): void {
+    ($this->ctrl)(pixelRequest(['c' => 'px01', 'fp' => 'fpdef'] + $extra), new Response());
+
+    $row = $this->db->fetchOne('SELECT payload FROM stats.pixel_events_inbox LIMIT 1');
+    expect(json_decode((string)$row['payload'], true)['event'])->toBe('pageview');
+})->with([[[]], [['event' => '']], [['event' => null]]]);
+
+test('malformed event names are dropped with 204 and no cookie', function (mixed $name): void {
+    $resp = ($this->ctrl)(pixelRequest(['c' => 'px01', 'event' => $name, 'fp' => 'fpbad']), new Response());
+
+    expect($resp->getStatusCode())->toBe(204);
+    expect($resp->getHeaderLine('Set-Cookie'))->toBe('');
+    expect((int)$this->db->fetchOne('SELECT count(*) AS n FROM stats.pixel_events_inbox')['n'])->toBe(0);
+})->with([
+    "pageview'||DBMS_PIPE.RECEIVE_MESSAGE(CHR(98)||CHR(98)||CHR(98),15)||'",
+    'if(now()=sysdate(),sleep(15),0)',
+    "1 waitfor delay '0:0:15' -- ",
+    "1'\"",
+    '@@MB1tp',
+    '-1 OR 2+94-94-1=0+0+0+1',
+    'page view',
+    '2fa_done',
+    str_repeat('я', 65),
+    '<script>alert(1)</script>',
+    str_repeat('a', 65),
+    [['nested']],
+    42,
+]);
+
+test('an unknown campaign still gets 404 even with a malformed event', function (): void {
+    $resp = ($this->ctrl)(pixelRequest(['c' => 'zzz999', 'event' => 'sleep(15)']), new Response());
+    expect($resp->getStatusCode())->toBe(404);
+});

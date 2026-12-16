@@ -56,12 +56,9 @@ final class BearerAuthMiddleware implements MiddlewareInterface
             return $handler->handle($request->withAttribute(self::ACCESS_ATTRIBUTE, $access));
         }
 
-        // Missing or wrong key: throttle by REMOTE_ADDR, the same source
-        // App\Admin\Middleware\RateLimitMiddleware::resolveIp() trusts for the
-        // admin login limiter — never a client-supplied header. This class
-        // may not import App\Admin\Middleware (arch test), hence the small
-        // duplicated helper below instead of reuse.
-        $failKey = 'mcp_fail:' . $this->remoteAddr($request);
+        // Missing or wrong key: throttle by the same client IP the admin login
+        // limiter uses — never a client-supplied header (see ClientIp).
+        $failKey = 'mcp_fail:' . \App\Shared\Http\ClientIp::from($request);
         if ($this->limiter->current($failKey, 60) >= self::FAILS_PER_MINUTE) {
             // Already locked out: report it without adding another hit, so a
             // locked-out attacker cannot keep growing the row forever.
@@ -69,14 +66,6 @@ final class BearerAuthMiddleware implements MiddlewareInterface
         }
         $this->limiter->hit($failKey, self::FAILS_PER_MINUTE, 60);
         return $this->json(401, 'Invalid or missing API key')->withHeader('WWW-Authenticate', 'Bearer');
-    }
-
-    /** Mirrors RateLimitMiddleware::resolveIp() — see the comment in process(). */
-    private function remoteAddr(ServerRequestInterface $request): string
-    {
-        $server = $request->getServerParams();
-        $ip = $server['REMOTE_ADDR'] ?? '';
-        return is_string($ip) ? $ip : '';
     }
 
     /**

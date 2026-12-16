@@ -21,7 +21,7 @@ use Psr\Http\Message\ServerRequestInterface;
  *   3. True-Client-IP — alternative CF header (Enterprise plans), kept as a
  *      best-effort fallback.
  *   4. X-Forwarded-For — first IP in the comma-separated chain.
- *   5. REMOTE_ADDR — last resort (dev / no proxy).
+ *   5. Http\ClientIp — last resort: Caddy's trusted client IP, else REMOTE_ADDR.
  *
  * Note: X-Real-IP can be spoofed by anyone hitting the public endpoint
  * directly, so this layer is "best effort attribution", not a security
@@ -46,9 +46,10 @@ final class RealIp
             }
         }
 
-        $params = $request->getServerParams();
-        $r = (string)($params['REMOTE_ADDR'] ?? '0.0.0.0');
-        return self::strip($r);
+        // Last resort: the client Caddy resolved through trusted proxies, else
+        // the TCP peer (see Http\ClientIp).
+        $r = Http\ClientIp::from($request);
+        return $r !== '' ? $r : '0.0.0.0';
     }
 
     private static function isValid(string $ip): bool

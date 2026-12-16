@@ -72,3 +72,42 @@ test('blocks over limit with 429 and audit row', function (): void {
     expect(count($rows))->toBeGreaterThan(0);
     expect($rows[0]['admin_login'])->toBe('y');
 });
+
+test('whitespace around the login does not buy a fresh attempt budget', function (): void {
+    // Seen on prod: `admin`, ` admin`, `admin\t` … each got its own bucket,
+    // although LoginController trims them all to the same account. A
+    // different IP per attempt rules out the IP scope blocking instead.
+    $_ENV['RATE_LIMIT_IP'] = '100';
+    $_ENV['RATE_LIMIT_LOGIN'] = '3';
+
+    $variants = ['admin', ' admin', 'admin  ', "\tadmin"];
+    $codes = [];
+    foreach ($variants as $i => $login) {
+        $codes[] = runRL($this->mw, ['login' => $login], "10.0.1.{$i}")->getStatusCode();
+    }
+
+    expect($codes)->toBe([200, 200, 200, 429]);
+});
+
+test('behind one proxy edge, different clients have separate IP budgets', function (): void {
+    // Prod behind Cloudflare: REMOTE_ADDR is the same CF edge for everyone,
+    // the real client arrives in SLIMTDS_CLIENT_IP (set by Caddy).
+    $_ENV['RATE_LIMIT_IP'] = '2';
+    $_ENV['RATE_LIMIT_LOGIN'] = '100';
+
+    $hit = function (string $client): int {
+        $req = (new ServerRequestFactory())->createServerRequest('POST', '/admin/login', [
+            'REMOTE_ADDR'       => '172.68.26.62',
+            'SLIMTDS_CLIENT_IP' => $client,
+        ])->withParsedBody(['login' => 'u' . bin2hex(random_bytes(3))]);
+        $next = new class implements RequestHandlerInterface {
+            public function handle(\Psr\Http\Message\ServerRequestInterface $r): ResponseInterface {
+                return (new Response())->withStatus(200);
+            }
+        };
+        return $this->mw->process($req, $next)->getStatusCode();
+    };
+
+    expect([$hit('203.0.113.1'), $hit('203.0.113.1'), $hit('203.0.113.1')])->toBe([200, 200, 429]);
+    expect($hit('203.0.113.2'))->toBe(200);
+});
