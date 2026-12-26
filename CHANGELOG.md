@@ -9,6 +9,17 @@ public parent. A prepared target may carry a `## [x.y.z]` heading when explicitl
 marked as unpublished; all predecessor headings must name published releases.
 Versions before the public repository remain under the plain heading at the bottom.
 
+## [0.10.2] — 2026-12-27
+
+### Security
+
+- Updated Slim to 4.16.3 to fix two denial-of-service vulnerabilities in XML request parsing.
+- Updated Slim PSR-7 to 1.9.0 to fix header normalization behind reverse proxies, unintended header changes in `withAddedHeader()`, and cookie attribute injection.
+
+### Dependencies
+
+- Updated rrweb to 2.4.2, Playwright to 1.66.1, and compatible PHP and JavaScript dependencies.
+
 ## [0.10.1] — 2026-12-17
 
 ### Security
