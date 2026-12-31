@@ -10,6 +10,7 @@
 /** @var array<string,array{label:string,has_sources:bool,default:string,macros:array<string,string>}> $notif_defs */
 /** @var list<string> $notif_engines */
 /** @var bool $tg_configured */
+/** @var int $tg_recipients */
 /** @var string $csrf_token */
 
 $fmtSize = static function (int $bytes): string {
@@ -315,6 +316,7 @@ require __DIR__ . '/../../_partials/page-header.php';
                 <div style="margin-top:6px">
                     <?php if ($tg_configured): ?>
                         <span class="badge badge-success"><?= e(t('settings.notif.configured')) ?></span>
+                        <span class="meta-mono" style="margin-left:6px"><?= e(t('settings.notif.recipients', ['count' => (string)$tg_recipients])) ?></span>
                     <?php else: ?>
                         <span class="badge badge-danger"><?= e(t('settings.notif.not_configured')) ?></span>
                     <?php endif; ?>

@@ -570,7 +570,8 @@ settings:
     eyebrow: telegram
     configured: configured
     not_configured: not configured
-    env_hint: 'Bot token / chat id are taken from {token} / {chat} (ENV).'
+    env_hint: 'Bot token / chat id are taken from {token} / {chat} (ENV). Several recipients: comma-separated chat ids.'
+    recipients: 'recipients: {count}'
     send_test: Send test
     sources: Sources
     template: Template

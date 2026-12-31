@@ -584,7 +584,8 @@ settings:
     eyebrow: telegram
     configured: настроено
     not_configured: не настроено
-    env_hint: 'Bot token / chat id берутся из {token} / {chat} (ENV).'
+    env_hint: 'Bot token / chat id берутся из {token} / {chat} (ENV). Несколько получателей: chat id через запятую.'
+    recipients: 'получателей: {count}'
     send_test: Тест
     sources: Источники
     template: Шаблон

@@ -146,6 +146,7 @@ final class SettingsController
                 'notif_defs'    => $this->notifications->definitions(),
                 'notif_engines' => SearchEngine::keys(),
                 'tg_configured' => $this->tg->isConfigured(),
+                'tg_recipients' => count($this->tg->recipients()),
                 'mcp_status'    => $this->mcpKeys->status(),
                 'mcp_full_ip'   => $this->mcpKeys->fullIp(),
                 'mcp_new_key'   => $mcpNewKey,
@@ -201,8 +202,18 @@ final class SettingsController
         if (!$this->tg->isConfigured()) {
             flash_push('error', 'Telegram not configured (set TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID)');
         } else {
-            $ok = $this->tg->send('✅ slimTDS test notification');
-            flash_push($ok ? 'success' : 'error', $ok ? 'Test message sent' : 'Test failed — check token/chat_id');
+            $results = $this->tg->sendEach('✅ slimTDS test notification');
+            $failed = array_keys($results, false, true);
+            if ($failed === []) {
+                flash_push('success', sprintf('Test message sent (recipients: %d)', count($results)));
+            } else {
+                flash_push('error', sprintf(
+                    'Test failed for %d of %d: %s — check the token and chat id; a person must press Start in the bot first',
+                    count($failed),
+                    count($results),
+                    implode(', ', $failed),
+                ));
+            }
         }
         return $response->withHeader('Location', '/admin/settings#notifications')->withStatus(302);
     }
